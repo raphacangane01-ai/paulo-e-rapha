@@ -147,7 +147,9 @@ const CIDADES = {
   pde: { nome: "Punta del Este", c1: "#0d7c86", c2: "#f08a4b" },
   col: { nome: "Colonia", c1: "#9a4f2c", c2: "#5f9b5b" },
   bsas: { nome: "Buenos Aires", c1: "#3c6fb0", c2: "#9b6fd0" },
+  foz: { nome: "Foz do Iguaçu", c1: "#1f7a4d", c2: "#f2b134" },
 };
+const REC_CIDADES = ["mvd", "pde", "col", "bsas"];
 const KEY_DA_CIDADE = { "Montevidéu": "mvd", "Punta del Este": "pde", "Colonia": "col", "Buenos Aires": "bsas" };
 const CATS = {
   passeio: { n: "Passeio", i: "ti-map-pin" }, restaurante: { n: "Restaurante", i: "ti-tools-kitchen-2" },
@@ -174,41 +176,52 @@ const TIPOS_RES = {
   hospedagem: { n: "Hospedagem", i: "ti-bed" }, transporte: { n: "Transporte", i: "ti-plane" }, passeio: { n: "Passeio", i: "ti-ticket" },
 };
 const STATUS_RES = { a_reservar: ["p-warn", "A reservar"], reservado: ["p-neu", "Reservado"], pago: ["p-ok", "Pago"] };
-const INICIO = new Date(2028, 2, 7, 0, 0, 0);
+const INICIO = new Date(2028, 2, 6, 0, 0, 0);
 const ETAPAS = [
-  { t: "Chegada em Montevidéu", d: "2028-03-07", c: "mvd" }, { t: "Chegada em Punta del Este", d: "2028-03-10", c: "pde" },
-  { t: "Chegada em Colonia", d: "2028-03-13", c: "col" }, { t: "Chegada em Buenos Aires", d: "2028-03-14", c: "bsas" },
-  { t: "Volta para casa", d: "2028-03-26", c: "bsas" },
+  { t: "Saída de Caçador para Foz do Iguaçu", d: "2028-03-06", c: "foz" }, { t: "Chegada em Montevidéu", d: "2028-03-07", c: "mvd" },
+  { t: "Chegada em Punta del Este", d: "2028-03-10", c: "pde" }, { t: "Chegada em Colonia", d: "2028-03-13", c: "col" },
+  { t: "Chegada em Buenos Aires", d: "2028-03-14", c: "bsas" }, { t: "Voo até Puerto Iguazú e Paraguai", d: "2028-03-26", c: "foz" },
+  { t: "Chegada em casa", d: "2028-03-27", c: "foz" },
 ];
 
 /* ---------- Valores originais da viagem ---------- */
+const ORCAMENTO_PADRAO = [
+  ["passagens", "Passagens aéreas pela fronteira, com 2 malas de 20 kg", 3800],
+  ["estrada", "Estrada Caçador a Foz: gasolina, pedágios e estacionamento", 1394],
+  ["fronteira", "Hotel em Foz (2 noites) e transfer até Puerto Iguazú", 1100],
+  ["airbnb", "Airbnb no Uruguai", 1600], ["ferry", "Ferry", 600],
+  ["alimentacao", "Alimentação", 3200], ["passeios", "Passeios e noite romântica", 1700],
+  ["transporte", "Transporte local nas cidades", 600],
+  ["seguro", "Seguro e imprevistos", 800]];
+const MALAS = "Comprar tarifa com mala despachada de 20 kg ou mais incluída para pelo menos 2 passageiros, ou adicionar as malas no ato da compra, nunca depois.";
 function padroes() {
   const L = [];
   const add = (colecao, id, dados) => L.push({ colecao, id, dados });
-  add("config", "geral", { presentes: 0, teto: 15000, aeroporto: "", versao: 4 });
+  add("config", "geral", { presentes: 0, teto: 16000, aeroporto: "Puerto Iguazú (IGR)", versao: 5 });
   ["2027-08", "2027-09", "2027-10", "2027-11", "2027-12", "2028-01", "2028-02", "2028-03"]
     .forEach(m => add("meses", m, { mes: m, guardado: 0 }));
-  [["passagens", "Passagens", 4800], ["airbnb", "Airbnb no Uruguai", 1600], ["ferry", "Ferry", 600],
-   ["alimentacao", "Alimentação", 3200], ["passeios", "Passeios e noite romântica", 1700],
-   ["transporte", "Transporte local, deslocamento ao aeroporto e estacionamento", 1500],
-   ["seguro", "Seguro e imprevistos", 800]].forEach(([id, nome, alvo], i) => add("orcamento", id, { nome, alvo, ordem: i }));
+  ORCAMENTO_PADRAO.forEach(([id, nome, alvo], i) => add("orcamento", id, { nome, alvo, ordem: i }));
   [["docs", "Verificar documentos dos três", "2027-06-15", "meados de 2027"],
    ["presentes", "Registrar os presentes de casamento", "2027-07-31", "jul/2027"],
    ["guardar", "Começar a guardar", "2027-08-05", "ago/2027"],
-   ["monitorar", "Monitorar preços das passagens", "2027-10-01", "out a nov/2027"],
-   ["comprar", "Comprar as passagens", "2027-12-15", "dez/2027 a jan/2028"],
+   ["monitorar", "Monitorar passagens Puerto Iguazú a Buenos Aires e Buenos Aires a Montevidéu", "2027-10-01", "out a nov/2027"],
+   ["comprar", "Comprar as passagens da fronteira", "2027-12-15", "dez/2027 a jan/2028", MALAS],
+   ["hotelfoz", "Reservar hotel em Foz do Iguaçu (noites de 06/03 e 26/03)", "2028-01-20", "jan/2028"],
    ["airbnb", "Reservar os Airbnbs", "2028-01-15", "jan/2028"],
    ["ferry", "Reservar o ferry Colonia a Buenos Aires", "2028-01-15", "jan/2028"],
    ["tia", "Combinar a estadia com a tia", "2028-02-05", "fev/2028"],
    ["seguro", "Contratar o seguro viagem", "2028-02-10", "fev/2028"],
    ["escola", "Avisar a escola da criança", "2028-02-10", "fev/2028"],
-   ["estac", "Reservar o estacionamento do aeroporto", "2028-02-20", "fev/2028"],
+   ["estac", "Reservar estacionamento coberto em Foz do Iguaçu por 20 dias e tentar preço de mensalista", "2028-02-20", "fev/2028", "Tarobá: R$ 32,90 por dia reservando online."],
+   ["revisao", "Revisão da CR-V antes da estrada", "2028-02-15", "fev/2028"],
+   ["transfer", "Reservar transfer Foz a aeroporto de Puerto Iguazú (ida e volta)", "2028-02-20", "fev/2028"],
    ["temaiken", "Comprar entradas do Temaikèn", "2028-02-20", "fev/2028"],
    ["cambio", "Fazer o câmbio", "2028-03-01", "início de mar/2028"],
    ["malas", "Arrumar as malas", "2028-03-04", "início de mar/2028"]]
-    .forEach(([id, titulo, data, periodo]) => add("tarefas", id, { titulo, data, periodo, feito: false }));
+    .forEach(([id, titulo, data, periodo, obs]) => add("tarefas", id, { titulo, data, periodo, obs: obs || "", feito: false }));
   const D = [
-    ["mvd", "Chegada em Montevidéu", "Carro próprio até o aeroporto (estacionamento privado) e avião até Montevidéu", { manha: "Saída de Caçador de carro até o aeroporto", tarde: "Voo para Montevidéu", noite: "Check-in no Airbnb e descanso" }],
+    ["foz", "Estrada Caçador a Foz do Iguaçu", "Carro próprio (CR-V), cerca de 600 km, 7 a 8 horas com paradas", { manha: "Saída de Caçador cedo", almoco: "Parada para almoço na estrada", tarde: "Chegada em Foz e check-in no hotel", jantar: "Jantar em Foz" }],
+    ["mvd", "Voos até Montevidéu", "Transfer até Puerto Iguazú, voo para Buenos Aires e voo para Montevidéu", { manha: "Deixar a CR-V no estacionamento Tarobá e transfer até o aeroporto de Puerto Iguazú", tarde: "Voo Puerto Iguazú a Buenos Aires (cerca de 2h) e voo Buenos Aires a Montevidéu (cerca de 50 min)", noite: "Check-in no Airbnb e descanso" }],
     ["mvd", "Ciudad Vieja", "A pé", { manha: "Plaza Independencia e Peatonal Sarandí", almoco: "Mercado del Puerto", tarde: "Teatro Solís e Rambla Sur" }],
     ["mvd", "Costa sul: Parque Rodó e Pocitos", "Ônibus urbano ou táxi", { manha: "Museo del Fútbol no Estádio Centenário", tarde: "Parque Rodó e rambla até o letreiro em Pocitos" }],
     ["pde", "Chegada em Punta del Este", "Ônibus de Montevidéu a Punta del Este", { manha: "Ônibus para Punta del Este", tarde: "Playa Mansa" }],
@@ -227,44 +240,59 @@ function padroes() {
     ["bsas", "Palermo e noite de tango", "Metrô, ônibus e táxi à noite", { manha: "Jardim Japonês", almoco: "Almoço em Palermo", tarde: "Ecoparque, Planetário (área externa) e Plaza Inmigrantes de Armenia", noite: "Show de tango no Michelangelo, San Telmo, às 21h30 (criança com a tia)" }],
     ["bsas", "Almagro e noite de milonga", "Metrô ou ônibus, táxi à noite", { manha: "Basílica María Auxiliadora (Almagro)", tarde: "Museo Participativo Prohibido No Tocar (Recoleta)", noite: "Milonga para dançar, só o casal (criança com a tia)" }],
     ["bsas", "Casa Rosada e malas", "Metrô ou ônibus", { manha: "Visita guiada à Casa Rosada (inscrição prévia)", tarde: "Tarde livre e arrumar as malas" }],
-    ["bsas", "Volta para casa", "Avião de volta e carro até Caçador", { manha: "Voo de volta", tarde: "Carro do aeroporto até Caçador" }],
+    ["foz", "Voo até Puerto Iguazú e Paraguai", "Voo Buenos Aires a Puerto Iguazú, transfer até Foz e táxi até Ciudad del Este", { manha: "Uber da casa da tia até o aeroporto e voo para Puerto Iguazú", tarde: "Transfer até Foz, retirar a CR-V e deixar no hotel; compras em Ciudad del Este (a pé, táxi ou Uber pela Ponte da Amizade)", noite: "Pernoite em Foz" }],
+    ["foz", "Estrada de volta para Caçador", "Carro próprio (CR-V), cerca de 600 km, 7 a 8 horas com paradas", { manha: "Saída de Foz cedo", almoco: "Parada para almoço na estrada", tarde: "Chegada em Caçador" }],
   ];
   const CASA = "Casa da tia: calle Comodoro Rivadavia 280, Quilmes. ";
   const ROCA = "Trem Roca da estação Quilmes até Constitución (cerca de 30 min)";
   const ROTAS = {
-    8: "Ferry chega ao porto de Buenos Aires. Uber do porto até a casa da tia em Quilmes. À noite, jantar na Cervecería Quilmes, perto de casa (a pé ou Uber curto).",
-    9: ROCA + ", metrô linha C até a região da Plaza de Mayo e Galerías Pacífico a pé. Uber curto até La Boca. Volta: Uber até Constitución e trem Roca, ou Uber direto até Quilmes.",
-    10: "Uber, excursão com transfer ou carro alugado por um dia até o Temaikèn, em Escobar. De transporte público leva cerca de 3 horas só a ida.",
-    11: ROCA + ", metrô até Retiro e trem Mitre até a estação Belgrano C (Barrio Chino ao lado). Uber curto até o Tierra Santa, na Costanera Norte. Volta de Uber.",
-    12: ROCA + ", metrô até Retiro e trem Mitre até Tigre. Parque de la Costa e Puerto de Frutos ficam perto da estação.",
-    13: ROCA + ", ônibus ou Uber curto até San Telmo. Puerto Madero a pé. Uber curto até o Salón 1923, na Avenida de Mayo. Volta por Constitución.",
-    14: ROCA + ", metrô ou Uber curto até a Recoleta. Calle Arroyo e El Ateneo a pé a partir do cemitério.",
-    15: "Trem Roca direto da estação Quilmes até La Plata. Uber curto até a República de los Niños e até o Museu de La Plata.",
-    16: "Uber ou carro alugado por um dia até Campanópolis, em González Catán. Sair cedo; transporte público é muito demorado.",
-    17: ROCA + " e metrô até a Plaza Italia (Palermo). À noite, o casal vai de Uber ao Michelangelo, em San Telmo, e volta de Uber para Quilmes.",
-    18: ROCA + " e metrô até Almagro. Uber curto até o Prohibido No Tocar, na Recoleta. À noite, Uber para a milonga e volta de Uber.",
-    19: ROCA + " e metrô até a Plaza de Mayo para a Casa Rosada. Tarde em casa para as malas.",
-    20: "Uber da casa da tia até o aeroporto. Conferir horário do voo e sair com folga.",
+    9: "Ferry chega ao porto de Buenos Aires. Uber do porto até a casa da tia em Quilmes. À noite, jantar na Cervecería Quilmes, perto de casa (a pé ou Uber curto).",
+    10: ROCA + ", metrô linha C até a região da Plaza de Mayo e Galerías Pacífico a pé. Uber curto até La Boca. Volta: Uber até Constitución e trem Roca, ou Uber direto até Quilmes.",
+    11: "Uber, excursão com transfer ou carro alugado por um dia até o Temaikèn, em Escobar. De transporte público leva cerca de 3 horas só a ida.",
+    12: ROCA + ", metrô até Retiro e trem Mitre até a estação Belgrano C (Barrio Chino ao lado). Uber curto até o Tierra Santa, na Costanera Norte. Volta de Uber.",
+    13: ROCA + ", metrô até Retiro e trem Mitre até Tigre. Parque de la Costa e Puerto de Frutos ficam perto da estação.",
+    14: ROCA + ", ônibus ou Uber curto até San Telmo. Puerto Madero a pé. Uber curto até o Salón 1923, na Avenida de Mayo. Volta por Constitución.",
+    15: ROCA + ", metrô ou Uber curto até a Recoleta. Calle Arroyo e El Ateneo a pé a partir do cemitério.",
+    16: "Trem Roca direto da estação Quilmes até La Plata. Uber curto até a República de los Niños e até o Museu de La Plata.",
+    17: "Uber ou carro alugado por um dia até Campanópolis, em González Catán. Sair cedo; transporte público é muito demorado.",
+    18: ROCA + " e metrô até a Plaza Italia (Palermo). À noite, o casal vai de Uber ao Michelangelo, em San Telmo, e volta de Uber para Quilmes.",
+    19: ROCA + " e metrô até Almagro. Uber curto até o Prohibido No Tocar, na Recoleta. À noite, Uber para a milonga e volta de Uber.",
+    20: ROCA + " e metrô até a Plaza de Mayo para a Casa Rosada. Tarde em casa para as malas.",
+    21: "Uber da casa da tia até o aeroporto (conferir se o voo sai do Aeroparque). Voo até Puerto Iguazú, transfer até Foz com imigração, estacionamento Tarobá para retirar o carro e hotel. Ciudad del Este de táxi ou Uber pela Ponte da Amizade, sem o carro.",
+  };
+  const ROTAS_FRONTEIRA = {
+    1: "Caçador a Foz do Iguaçu pela estrada, cerca de 600 km. Abastecer antes de sair e parar a cada 2 horas.",
+    2: "Hotel em Foz, estacionamento Tarobá (deixar a CR-V) e transfer até o aeroporto de Puerto Iguazú (IGR), com imigração do Brasil e da Argentina. Chegar com folga ao aeroporto.",
+    22: "Foz do Iguaçu a Caçador pela estrada, cerca de 600 km. Sair cedo, depois do café.",
+  };
+  const AVISOS = {
+    2: "Limite dos voos: 2 malas despachadas de 20 kg ou mais para a família. As compras do Uruguai e de Buenos Aires precisam caber nelas.",
+    21: "Voo com 2 malas despachadas de 20 kg ou mais. Paraguai: cota de US$ 500 por pessoa a cada 30 dias por via terrestre; acima disso, declarar e pagar imposto de 50% sobre o excedente. Lembrar do espaço no porta-malas da CR-V.",
   };
   D.forEach(([cidade, titulo, transporte, m], i) => {
-    const data = isoLocal(new Date(2028, 2, 7 + i));
+    const data = isoLocal(new Date(2028, 2, 6 + i));
     const momentos = {};
     MOMENTOS.forEach(x => momentos[x.k] = { texto: m[x.k] || "", feito: false, rec: null });
-    add("dias", String(i + 1).padStart(2, "0"), { n: i + 1, data, cidade, titulo, transporte, momentos, rota: ROTAS[i + 1] ? CASA + ROTAS[i + 1] : "" });
+    add("dias", String(i + 1).padStart(2, "0"), { n: i + 1, data, cidade, titulo, transporte, momentos, rota: ROTAS_FRONTEIRA[i + 1] || (ROTAS[i + 1] ? (i + 1 === 21 ? "" : CASA) + ROTAS[i + 1] : ""), aviso: AVISOS[i + 1] || "" });
   });
   [["hosp-mvd", "hospedagem", "Airbnb em Montevidéu", "2028-03-07", "2028-03-10", "airbnb", "mvd"],
    ["hosp-pde", "hospedagem", "Airbnb em Punta del Este", "2028-03-10", "2028-03-13", "airbnb", "pde"],
    ["hosp-col", "hospedagem", "Airbnb em Colonia del Sacramento", "2028-03-13", "2028-03-14", "airbnb", "col"],
    ["hosp-tia", "hospedagem", "Casa da tia em Buenos Aires", "2028-03-14", "2028-03-26", "", "bsas", "Sem custo de hospedagem."],
-   ["voo-ida", "transporte", "Voo de ida para Montevidéu", "2028-03-07", "", "passagens", "mvd"],
-   ["estac", "transporte", "Estacionamento do aeroporto", "2028-03-07", "2028-03-26", "transporte", "mvd", "Carro fica no estacionamento privado durante a viagem."],
+   ["hotel-foz-ida", "hospedagem", "Hotel em Foz do Iguaçu (ida)", "2028-03-06", "2028-03-07", "fronteira", "foz"],
+   ["estac", "transporte", "Estacionamento coberto em Foz (Tarobá)", "2028-03-07", "2028-03-26", "estrada", "foz", "R$ 32,90 por dia reservando online; tentar preço de mensalista."],
+   ["transfer-ida", "transporte", "Transfer Foz a aeroporto de Puerto Iguazú", "2028-03-07", "", "fronteira", "foz", "Passa pela imigração do Brasil e da Argentina; sair com folga."],
+   ["voo-ida", "transporte", "Voo Puerto Iguazú a Buenos Aires", "2028-03-07", "", "passagens", "foz", MALAS],
+   ["voo-bsas-mvd", "transporte", "Voo Buenos Aires a Montevidéu (só ida)", "2028-03-07", "", "passagens", "mvd", MALAS],
    ["bus-pde", "transporte", "Ônibus Montevidéu a Punta del Este", "2028-03-10", "", "transporte", "pde"],
    ["bus-col", "transporte", "Ônibus Punta del Este a Colonia", "2028-03-13", "", "transporte", "col"],
    ["ferry", "transporte", "Ferry Colonia a Buenos Aires (só ida)", "2028-03-14", "", "ferry", "bsas"],
    ["sube", "transporte", "Cartões SUBE e recargas", "2028-03-14", "2028-03-25", "transporte", "bsas", "Um cartão por pessoa, com recarga para trem, metrô e ônibus. Registrar o cartão deixa a tarifa mais barata."],
    ["cerveceria", "passeio", "Jantar na Cervecería Quilmes", "2028-03-14", "", "alimentacao", "bsas", "Restaurante do parque da cervejaria, em Quilmes. Conferir se abre às terças. O tour pela fábrica é só para maiores de 18 anos."],
    ["casarosada", "passeio", "Visita guiada à Casa Rosada", "2028-03-25", "", "", "bsas", "Gratuita, com inscrição prévia no site oficial; conferir se as visitas estão abertas."],
-   ["voo-volta", "transporte", "Voo de volta de Buenos Aires", "2028-03-26", "", "passagens", "bsas"],
+   ["voo-volta", "transporte", "Voo Buenos Aires a Puerto Iguazú", "2028-03-26", "", "passagens", "foz", MALAS],
+   ["transfer-volta", "transporte", "Transfer aeroporto de Puerto Iguazú a Foz", "2028-03-26", "", "fronteira", "foz"],
+   ["hotel-foz-volta", "hospedagem", "Hotel em Foz do Iguaçu (volta)", "2028-03-26", "2028-03-27", "fronteira", "foz", "A CR-V fica no hotel no dia do Paraguai."],
    ["boca", "passeio", "Visita ao estádio do Boca (La Bombonera)", "2028-03-15", "", "passeios", "bsas", "Conferir se não há jogo no dia."],
    ["temaiken", "passeio", "Ingressos do Temaikèn", "2028-03-16", "", "passeios", "bsas"],
    ["tierra", "passeio", "Ingressos do Tierra Santa", "2028-03-17", "", "passeios", "bsas", "Abre de sexta a domingo."],
@@ -312,7 +340,7 @@ const S = {
   codigo: lsGet("v28_codigo", ""), sync: "ok", carregado: false, ultimoLoad: 0, novosSessao: new Set(), links: {},
 };
 const lista = col => Object.entries(S.itens[col]).map(([id, d]) => ({ id, ...d }));
-const cfg = () => S.itens.config.geral || { presentes: 0, teto: 15000, aeroporto: "" };
+const cfg = () => S.itens.config.geral || { presentes: 0, teto: 16000, aeroporto: "" };
 function salvarUI() { const { abertos, ...r } = S.ui; lsSet("v28_ui", { ...r, abertos }); }
 
 /* ---------- API (Supabase ou demonstração) ---------- */
@@ -419,29 +447,47 @@ async function carregar(silencioso) {
     r.itens.forEach(x => { if (novo[x.colecao]) novo[x.colecao][x.id] = x.dados; });
     for (const p of Object.values(pend)) { if (p.acao === "salvar") novo[p.colecao][p.id] = p.dados; else delete novo[p.colecao][p.id]; }
     S.itens = novo; S.recs = r.recomendacoes || []; S.envios = r.envios || [];
-    // Atualizações automáticas dos dados (14/12/2026)
+    // Atualizações automáticas dos dados (até a versão 5: rota pela fronteira, 22 dias)
     const ver = (S.itens.config.geral || {}).versao || 1;
-    if (S.itens.config.geral && ver < 4) {
-      padroes().forEach(x => {
-        if (x.colecao === "dias") {
-          const atual = S.itens.dias[x.id];
-          if (!atual || ver < 3) salvarItem("dias", x.id, x.dados);
-          else {
-            const novo = { ...atual };
-            if (!novo.rota) novo.rota = x.dados.rota;
-            if (x.id === "08") {
-              if (!novo.momentos.jantar?.texto) novo.momentos.jantar = { ...(novo.momentos.jantar || {}), texto: x.dados.momentos.jantar.texto, feito: false, rec: null };
-              if (novo.transporte === "Ferry só de ida Colonia a Buenos Aires") novo.transporte = x.dados.transporte;
-            }
-            salvarItem("dias", x.id, novo);
+    if (S.itens.config.geral && ver < 5) {
+      const P = padroes();
+      const velhosPorData = {};
+      Object.values(S.itens.dias).forEach(d => { if (d && d.data) velhosPorData[d.data] = d; });
+      P.filter(x => x.colecao === "dias").forEach(x => {
+        const v = velhosPorData[x.dados.data];
+        const especial = ["01", "02", "21", "22"].includes(x.id);
+        if (ver >= 3 && v && !especial) {
+          const novo = { ...v, n: x.dados.n, rota: v.rota || x.dados.rota, aviso: x.dados.aviso };
+          if (x.id === "09") {
+            if (!novo.momentos.jantar?.texto) novo.momentos.jantar = { ...(novo.momentos.jantar || {}), texto: x.dados.momentos.jantar.texto, feito: false, rec: null };
+            if (novo.transporte === "Ferry só de ida Colonia a Buenos Aires") novo.transporte = x.dados.transporte;
           }
-        } else if (x.colecao === "reservas") {
-          const atual = S.itens.reservas[x.id];
-          if (!atual) salvarItem("reservas", x.id, x.dados);
-          else if (x.id === "tango" && atual.status === "a_reservar" && ver < 3) salvarItem("reservas", x.id, { ...atual, titulo: x.dados.titulo, obs: x.dados.obs });
-        }
+          salvarItem("dias", x.id, novo);
+        } else salvarItem("dias", x.id, x.dados);
       });
-      salvarItem("config", "geral", { ...S.itens.config.geral, versao: 4 });
+      const ALVOS_ANTIGOS = { passagens: 4800, transporte: 1500 };
+      P.filter(x => x.colecao === "orcamento").forEach(x => {
+        const a = S.itens.orcamento[x.id];
+        if (!a) salvarItem("orcamento", x.id, x.dados);
+        else if (ALVOS_ANTIGOS[x.id] !== undefined && Number(a.alvo) === ALVOS_ANTIGOS[x.id]) salvarItem("orcamento", x.id, { ...a, nome: x.dados.nome, alvo: x.dados.alvo, ordem: x.dados.ordem });
+        else salvarItem("orcamento", x.id, { ...a, ordem: x.dados.ordem });
+      });
+      P.filter(x => x.colecao === "tarefas").forEach(x => {
+        const a = S.itens.tarefas[x.id];
+        if (!a) salvarItem("tarefas", x.id, x.dados);
+        else if (["monitorar", "comprar", "estac"].includes(x.id)) salvarItem("tarefas", x.id, { ...a, titulo: x.dados.titulo, periodo: x.dados.periodo, obs: x.dados.obs });
+      });
+      const MUDARAM = ["voo-ida", "voo-volta", "estac"];
+      P.filter(x => x.colecao === "reservas").forEach(x => {
+        const a = S.itens.reservas[x.id];
+        if (!a) salvarItem("reservas", x.id, x.dados);
+        else if (MUDARAM.includes(x.id)) {
+          salvarItem("reservas", x.id, { ...a, titulo: x.dados.titulo, inicio: x.dados.inicio, fim: x.dados.fim, cidade: x.dados.cidade, obs: a.obs && a.obs !== "Carro fica no estacionamento privado durante a viagem." ? a.obs : x.dados.obs, item: (a.item === "transporte" && x.id === "estac") ? "estrada" : a.item, ordem: x.dados.ordem });
+          sincronizarLancamento(x.id);
+        } else if (ver < 3 && x.id === "tango" && a.status === "a_reservar") salvarItem("reservas", x.id, { ...a, titulo: x.dados.titulo, obs: x.dados.obs });
+      });
+      const g = S.itens.config.geral;
+      salvarItem("config", "geral", { ...g, teto: Number(g.teto) === 15000 ? 16000 : g.teto, aeroporto: g.aeroporto || "Puerto Iguazú (IGR)", versao: 5 });
     }
     S.carregado = true; S.ultimoLoad = Date.now();
     if (S.ui.aba === "recs") { const nv = S.recs.filter(x => x.novo); if (nv.length) { nv.forEach(x => { S.novosSessao.add(x.id); x.novo = false; }); api("rec_vistas").catch(() => {}); } }
@@ -504,6 +550,11 @@ function heroSVG(c) {
     <rect x="254" y="64" width="38" height="8" fill="#9a4f2c"/>
     <circle cx="345" cy="86" r="26" fill="#5f9b5b"/><circle cx="325" cy="98" r="18" fill="#4f8a4c"/><rect x="341" y="100" width="8" height="36" fill="#6b4a33"/>
     <path d="M0 134 H400 V170 H0Z" fill="#b8a184"/><g fill="#a48d70">${Array.from({ length: 16 }, (_, i) => `<rect x="${i * 26 + (i % 2) * 6}" y="${144 + (i % 3) * 7}" width="18" height="6" rx="3"/>`).join("")}</g></svg>`;
+  if (c === "foz") return base + `<rect width="400" height="170" fill="#cfe9df"/><circle cx="335" cy="38" r="17" fill="#fff3c4"/>
+    <path d="M0 70 Q60 52 120 66 T240 62 T400 60 V110 H0Z" fill="#2f8a57"/><path d="M0 84 Q80 70 160 82 T320 78 T400 80 V120 H0Z" fill="#1f7a4d"/>
+    <g fill="#ffffff" opacity=".95"><rect x="96" y="80" width="14" height="62" rx="5"/><rect x="132" y="76" width="22" height="66" rx="7"/><rect x="176" y="82" width="12" height="60" rx="5"/><rect x="214" y="78" width="26" height="64" rx="8"/><rect x="262" y="84" width="14" height="58" rx="5"/><rect x="298" y="80" width="18" height="62" rx="6"/></g>
+    <path d="M110 150 A110 70 0 0 1 330 150" fill="none" stroke="#f08a4b" stroke-width="4" opacity=".7"/><path d="M118 152 A102 62 0 0 1 322 152" fill="none" stroke="#f2b134" stroke-width="4" opacity=".7"/><path d="M126 154 A94 54 0 0 1 314 154" fill="none" stroke="#5f9b5b" stroke-width="4" opacity=".7"/>
+    <path d="M0 140 Q100 132 200 142 T400 140 V170 H0Z" fill="#8fc7d9"/><g fill="#ffffff" opacity=".8"><circle cx="120" cy="146" r="6"/><circle cx="170" cy="150" r="5"/><circle cx="230" cy="147" r="7"/><circle cx="290" cy="150" r="5"/></g></svg>`;
   if (c === "bsas") return base + `<rect width="400" height="170" fill="#cfe2f6"/><circle cx="330" cy="40" r="18" fill="#fff3c4"/>
     <g fill="#e9eef5"><rect x="20" y="78" width="50" height="70"/><rect x="74" y="92" width="40" height="56"/><rect x="290" y="84" width="44" height="64"/><rect x="338" y="70" width="50" height="78"/></g>
     <path d="M192 150 L196 30 L200 16 L204 30 L208 150Z" fill="#ffffff" stroke="#b9c7d6" stroke-width="1.5"/><rect x="198" y="96" width="4" height="10" fill="#b9c7d6"/>
@@ -537,7 +588,7 @@ function renderAbas() {
 
 /* ---------- Cálculos ---------- */
 function calc() {
-  const c = cfg(); const teto = Number(c.teto) || 15000; const presentes = Number(c.presentes) || 0;
+  const c = cfg(); const teto = Number(c.teto) || 16000; const presentes = Number(c.presentes) || 0;
   const meta = Math.max(0, (teto - presentes) / 8);
   const meses = lista("meses").sort((a, b) => a.mes.localeCompare(b.mes));
   const extras = lista("depositos").reduce((s, d) => s + (Number(d.valor) || 0), 0);
@@ -572,7 +623,7 @@ function telaResumo() {
   return `
   <section class="card"><h2><i class="ti ti-hourglass"></i>Contagem regressiva</h2>
     <div class="grid4"><div class="cd"><b id="cd-d">0</b><span>dias</span></div><div class="cd"><b id="cd-h">0</b><span>horas</span></div><div class="cd"><b id="cd-m">0</b><span>min</span></div><div class="cd"><b id="cd-s">0</b><span>seg</span></div></div>
-    <p class="muted" style="margin:10px 0 0;text-align:center">até terça, 07/03/2028, quando a viagem começa</p></section>
+    <p class="muted" style="margin:10px 0 0;text-align:center">até segunda, 06/03/2028, quando a viagem começa</p></section>
   ${novos ? `<button class="card" data-aba="recs" style="border:0;text-align:left;display:flex;gap:12px;align-items:center;cursor:pointer;background:color-mix(in srgb,var(--c2) 25%,var(--card))"><i class="ti ti-sparkles" style="font-size:30px;color:var(--c1)"></i><span class="cresce"><b>${novos} recomendaç${novos > 1 ? "ões novas" : "ão nova"}</b><br><span class="muted">Toque para ver e decidir juntos</span></span><i class="ti ti-chevron-right"></i></button>` : ""}
   <section class="card"><h2><i class="ti ti-pig-money"></i>Poupança</h2>
     <div class="barra" role="progressbar" aria-valuenow="${k.pct.toFixed(0)}" aria-valuemin="0" aria-valuemax="100"><div style="width:${k.pct}%"></div></div>
@@ -667,7 +718,8 @@ function telaCronograma() {
   ${ts.map(t => { const n = diasAte(t.data); const st = t.feito ? ["p-ok", "Feita"] : n < 0 ? ["p-bad", "Atrasada"] : [n <= 30 ? "p-warn" : "p-neu", faltaTxt(n)];
     return `<div class="linha" style="align-items:flex-start"><input type="checkbox" class="chk" style="margin-top:10px" aria-label="Marcar como feita" data-b="tarefas|${t.id}|feito" data-t="bool" ${t.feito ? "checked" : ""}>
     <div class="cresce" style="display:grid;gap:6px"><input class="in ${t.feito ? "feito" : ""}" aria-label="Tarefa" data-b="tarefas|${t.id}|titulo" value="${esc(t.titulo)}">
-    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="in" type="date" style="width:160px" aria-label="Data" data-b="tarefas|${t.id}|data" value="${esc(t.data)}">${t.periodo ? `<span class="muted">${esc(t.periodo)}</span>` : ""}<span class="pill ${st[0]}">${st[1]}</span></div></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="in" type="date" style="width:160px" aria-label="Data" data-b="tarefas|${t.id}|data" value="${esc(t.data)}">${t.periodo ? `<span class="muted">${esc(t.periodo)}</span>` : ""}<span class="pill ${st[0]}">${st[1]}</span></div>
+    ${t.obs ? `<p class="muted" style="margin:0"><i class="ti ti-info-circle"></i> ${esc(t.obs)}</p>` : ""}</div>
     <button class="ic" data-act="del" data-col="tarefas" data-id="${t.id}" aria-label="Excluir tarefa"><i class="ti ti-trash"></i></button></div>`; }).join("")}
   <button class="btn sec" data-act="add-tarefa" style="margin-top:10px"><i class="ti ti-plus"></i>Adicionar tarefa</button></section>`;
 }
@@ -686,8 +738,9 @@ function telaRoteiro() {
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><span class="pill" style="background:${CIDADES[d.cidade].c1};color:#fff"><i class="ti ti-map-pin"></i>${CIDADES[d.cidade].nome}</span><span class="muted">${SEMANA[dt.getDay()]}, ${dt.toLocaleDateString("pt-BR")}</span></div>
     <label class="campo">Título do dia<input class="in" style="font-weight:700;font-size:18px" data-b="dias|${did}|titulo" value="${esc(d.titulo)}"></label>
     <label class="campo" style="margin-top:10px"><span><i class="ti ${icTransp}"></i> Transporte do dia</span><input class="in" data-b="dias|${did}|transporte" value="${esc(d.transporte)}" placeholder="Sem deslocamento"></label>
+    ${d.aviso ? `<div class="alerta" style="margin-top:12px;color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--card))"><i class="ti ti-luggage"></i><span>${esc(d.aviso)}</span></div>` : ""}
+    ${d.cidade === "foz" || (d.n === 2 && d.rota) ? `<label class="campo" style="margin-top:10px"><span><i class="ti ti-map-route"></i> Rota</span><textarea class="in" data-b="dias|${did}|rota">${esc(d.rota || "")}</textarea></label>` : ""}
     ${d.cidade === "bsas" ? `<label class="campo" style="margin-top:10px"><span><i class="ti ti-map-route"></i> Rota a partir da casa da tia</span><textarea class="in" data-b="dias|${did}|rota" placeholder="Como chegar saindo de Quilmes">${esc(d.rota || "")}</textarea></label>${d.rota ? `<a class="btn sec mini" style="margin-top:6px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent("Comodoro Rivadavia 280, Quilmes, Buenos Aires")}&destination=${encodeURIComponent((d.momentos?.manha?.texto || d.titulo) + ", Buenos Aires")}&travelmode=transit"><i class="ti ti-map-2"></i>Abrir rota no Google Maps</a>` : ""}` : ""}
-    ${(d.n === 1 || d.n === 20) ? `<p class="muted" style="margin:8px 0 0"><i class="ti ti-plane"></i> Aeroporto: ${esc(c.aeroporto || "ainda não definido (ajuste no Resumo)")}</p>` : ""}
   </section>
   ${blocoReservasDia(d)}
   <section class="card"><h2><i class="ti ti-clock-hour-4"></i>Momentos do dia</h2>
@@ -706,7 +759,7 @@ function blocoReservasDia(d) {
   const doDia = listaReservas().filter(r => r.tipo !== "hospedagem" && r.inicio === d.data);
   const st = r => { const s = STATUS_RES[r.status] || STATUS_RES.a_reservar; return `<span class="pill ${s[0]}">${s[1]}</span>`; };
   return `<section class="card"><h2><i class="ti ti-bed"></i>Onde dormimos</h2>
-    ${h ? `<div class="linha"><div class="cresce"><b>${esc(h.titulo)}</b><div class="muted">${h.inicio === d.data ? "Check-in hoje" + (h.hora ? " às " + esc(h.hora) : "") : "Noite " + (Math.round((dataLocal(d.data) - dataLocal(h.inicio)) / 86400000) + 1) + " de " + Math.round((dataLocal(h.fim) - dataLocal(h.inicio)) / 86400000)}${h.local ? " · " + esc(h.local) : ""}</div></div>${st(h)}</div>` : `<p class="muted" style="margin:0">${d.n === 20 ? "Volta para casa, sem hospedagem." : "Nenhuma hospedagem cadastrada para esta noite."}</p>`}
+    ${h ? `<div class="linha"><div class="cresce"><b>${esc(h.titulo)}</b><div class="muted">${h.inicio === d.data ? "Check-in hoje" + (h.hora ? " às " + esc(h.hora) : "") : "Noite " + (Math.round((dataLocal(d.data) - dataLocal(h.inicio)) / 86400000) + 1) + " de " + Math.round((dataLocal(h.fim) - dataLocal(h.inicio)) / 86400000)}${h.local ? " · " + esc(h.local) : ""}</div></div>${st(h)}</div>` : `<p class="muted" style="margin:0">${d.n === 22 ? "Chegada em casa, sem hospedagem." : "Nenhuma hospedagem cadastrada para esta noite."}</p>`}
     ${sai && sai !== h ? `<p class="muted" style="margin:6px 0 0"><i class="ti ti-door-exit"></i> Check-out de ${esc(sai.titulo)}</p>` : ""}
     ${doDia.length ? `<h3 style="margin-top:12px">Reservas do dia</h3>${doDia.map(r => `<div class="linha"><i class="ti ${TIPOS_RES[r.tipo]?.i || "ti-ticket"}" style="font-size:22px;color:var(--c1)"></i><div class="cresce"><b>${esc(r.titulo)}</b>${r.hora || r.codigo ? `<div class="muted">${esc([r.hora, r.codigo && "código " + r.codigo].filter(Boolean).join(" · "))}</div>` : ""}</div>${st(r)}</div>`).join("")}` : ""}
     <button class="btn sec mini" style="margin-top:10px" data-act="ir-reservas"><i class="ti ti-ticket"></i>Ver reservas</button></section>`;
@@ -719,11 +772,11 @@ function telaRecs() {
   if (f.fCat !== "todas") rs = rs.filter(r => r.categoria === f.fCat);
   const filtrosStatus = { ativas: r => !r.descartada, novas: r => S.novosSessao.has(r.id), fav: r => r.quero_visitar && !r.descartada, fui: r => r.ja_fui, desc: r => r.descartada };
   rs = rs.filter(filtrosStatus[f.fStatus] || filtrosStatus.ativas);
-  const grupos = Object.keys(CIDADES).map(ck => ({ ck, rs: rs.filter(r => KEY_DA_CIDADE[r.cidade] === ck) })).filter(g => g.rs.length);
+  const grupos = REC_CIDADES.map(ck => ({ ck, rs: rs.filter(r => KEY_DA_CIDADE[r.cidade] === ck) })).filter(g => g.rs.length);
   const favs = S.recs.filter(r => r.quero_visitar && !r.descartada).length;
   return `
   <section class="card" style="display:grid;gap:10px">
-    <div class="filtros" role="group" aria-label="Cidade">${[["todas", "Todas"], ...Object.entries(CIDADES).map(([k, v]) => [k, v.nome])].map(([k, n]) => `<button data-fc="${k}" aria-pressed="${f.fCidade === k}">${n}</button>`).join("")}</div>
+    <div class="filtros" role="group" aria-label="Cidade">${[["todas", "Todas"], ...REC_CIDADES.map(k => [k, CIDADES[k].nome])].map(([k, n]) => `<button data-fc="${k}" aria-pressed="${f.fCidade === k}">${n}</button>`).join("")}</div>
     <div class="filtros" role="group" aria-label="Situação">${[["ativas", "Todas"], ["novas", "Novas"], ["fav", `Quero visitar (${favs})`], ["fui", "Já fui"], ["desc", "Descartadas"]].map(([k, n]) => `<button data-fs="${k}" aria-pressed="${f.fStatus === k}">${n}</button>`).join("")}</div>
     <select class="in" data-fcat aria-label="Categoria"><option value="todas">Todas as categorias</option>${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${f.fCat === k ? "selected" : ""}>${v.n}</option>`).join("")}</select>
     <p class="muted" style="margin:0">${rs.length} recomendaç${rs.length === 1 ? "ão" : "ões"}. As marcadas como Quero visitar aparecem para encaixar no roteiro.</p>
