@@ -98,7 +98,8 @@ nav.abas .bolha{position:absolute;top:2px;right:calc(50% - 22px);background:var(
 @media(min-width:700px){.modal-fundo{align-items:center}.modal{border-radius:24px}}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:14px;font-weight:600;z-index:50;max-width:90vw;text-align:center}
 </style>
-<footer class="rodape">Desenvolvido por Raphaella Cangane</footer>
+<div id="nova-versao" class="demo" hidden style="position:fixed;left:0;right:0;top:0;z-index:60;padding:10px 12px">Saiu uma versão nova do app. <button class="btn mini" data-act="atualizar-app" style="margin-left:6px">Atualizar agora</button></div>
+<footer class="rodape">Versão <span id="versao-app"></span> · Desenvolvido por Raphaella Cangane</footer>
 <nav class="abas" id="abas" aria-label="Abas do aplicativo"></nav>
 <div id="modal"></div>
 <div id="toast" class="toast" hidden></div>
@@ -138,6 +139,7 @@ nav.abas .bolha{position:absolute;top:2px;right:calc(50% - 22px);background:var(
 const SUPABASE_URL = "https://ghriygmhcuujaslmfjfw.supabase.co";
 /* ===================================== */
 
+const APP_VERSAO = "2.2";
 const DEMO = !SUPABASE_URL;
 const URL_APP = SUPABASE_URL ? SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/app" : "";
 const RECS_INICIAIS = [{"cidade": "Montevidéu", "nome": "Parque Rodó", "categoria": "parque", "descricao": "Pedalinho, roda-gigante, biblioteca infantil num castelo medieval e feira no domingo de manhã. Meio dia barato colado na rambla.", "custo_aproximado": "Brinquedos R$ 15 a R$ 25 cada", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/montevideu/passeios-imperdiveis-em-uma-viagem-em-familia-em-montevideu/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Montevidéu", "nome": "Museo del Fútbol no Estádio Centenário", "categoria": "passeio", "descricao": "Taças, camisas históricas, Maracanazo de 1950 e subida à torre com vista panorâmica.", "custo_aproximado": "R$ 12 a R$ 20", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/montevideu/o-que-fazer-com-criancas-em-montevideu/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Montevidéu", "nome": "Espacio Ciencia (LATU)", "categoria": "criancas", "descricao": "Museu interativo de ciência, bom plano B para dia de chuva ou calor forte.", "custo_aproximado": "Consultar perto da viagem", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/montevideu/3-passeios-para-fazer-com-criancas-em-montevideu/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "Las Charruitas", "categoria": "lanchonete", "descricao": "Empanadas feitas na hora na Península, citada entre comer bem e gastar menos.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://cafeviagem.com/onde-comer-bem-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "Bar Arocena", "categoria": "lanchonete", "descricao": "Chivito famoso com bom custo-benefício perto do Enjoy Casino.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://cafeviagem.com/onde-comer-bem-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "Atrevida Pizzaria", "categoria": "restaurante", "descricao": "Pizzaria clássica perto do farol, lugar de famílias. Jantar seguro com criança.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://cafeviagem.com/onde-comer-bem-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "ÁRTICO no Porto", "categoria": "restaurante", "descricao": "Frutos do mar com excelente custo-benefício e vista no porto.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://cafeviagem.com/onde-comer-bem-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "Menu ejecutivo no almoço em Maldonado", "categoria": "restaurante", "descricao": "Combinado com entrada, prato e sobremesa em restaurantes simples. Truque clássico de viajante econômico.", "custo_aproximado": "R$ 50 a R$ 83", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/punta-del-este/como-economizar-muito-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Colonia", "nome": "Los Farolitos", "categoria": "lanchonete", "descricao": "Chivito barato onde os moradores almoçam, na Av. General Flores.", "custo_aproximado": "Poucos dólares", "custo_por_pessoa_brl": null, "fonte_url": "https://www.uruguaytourism.org/colonia-del-sacramento-restaurants/", "fonte_tipo": "google", "data_pesquisa": "2026-12-14"}, {"cidade": "Colonia", "nome": "Parrillada El Portón", "categoria": "restaurante", "descricao": "Parrilla uruguaia familiar, sem teatro turístico. Pedir tira de asado.", "custo_aproximado": "Familiar", "custo_por_pessoa_brl": null, "fonte_url": "https://www.uruguaytourism.org/colonia-del-sacramento-restaurants/", "fonte_tipo": "google", "data_pesquisa": "2026-12-14"}, {"cidade": "Colonia", "nome": "Farol de Colonia", "categoria": "passeio", "descricao": "Subida com vista do bairro histórico e do rio. Chegar antes das 10h ajuda nas fotos sem multidão.", "custo_aproximado": "R$ 14 a R$ 22", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/dicas/colonia-del-sacramento-no-uruguai/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Colonia", "nome": "Bicicleta pela estrada costeira", "categoria": "passeio", "descricao": "Pedalar margeando o Rio da Prata até as praias de água doce.", "custo_aproximado": "Aluguel a consultar", "custo_por_pessoa_brl": null, "fonte_url": "https://expresso222.com.br/turismo/colonia-do-sacramento-onde-ficar-e-comer-na-cidade-mais-charmosa-do-uruguai/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Museo Participativo de Ciencias Prohibido No Tocar", "categoria": "criancas", "descricao": "Museu onde tudo pode e deve ser tocado. Um dos mais recomendados para criança de 11 anos.", "custo_aproximado": "Consultar perto da viagem", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasargentina.com/buenos-aires/o-que-fazer-com-criancas-em-buenos-aires/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Planetário Galileo Galilei", "categoria": "gratuita", "descricao": "Formato de nave espacial em Palermo. Área externa com lago e meteorito é gratuita.", "custo_aproximado": "Área externa grátis", "custo_por_pessoa_brl": 0, "fonte_url": "https://dicasargentina.com/buenos-aires/3-passeios-para-fazer-com-criancas-em-buenos-aires/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Reserva Ecológica Costanera Sur", "categoria": "parque", "descricao": "Parque enorme e gratuito ao lado de Puerto Madero, trilhas planas para correr e andar de bicicleta.", "custo_aproximado": "Grátis", "custo_por_pessoa_brl": 0, "fonte_url": "https://dicasargentina.com/buenos-aires/buenos-aires-com-crianca-roteiro/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Plaza Inmigrantes de Armenia", "categoria": "criancas", "descricao": "Parquinho temático de navio pirata em Palermo, recomendado por mãe brasileira.", "custo_aproximado": "Grátis", "custo_por_pessoa_brl": 0, "fonte_url": "https://www.instagram.com/reel/DYvGwychOVX/", "fonte_tipo": "instagram", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Cadore", "categoria": "sorveteria", "descricao": "Sorveteria desde 1957. Pedir dulce de leche granizado e dividir o quarto de quilo.", "custo_aproximado": "Quarto cerca de R$ 33", "custo_por_pessoa_brl": null, "fonte_url": "https://gasparottoviajes.com/blog/sorvete-argentino-melhores-heladerias-buenos-aires/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Rapanui", "categoria": "sorveteria", "descricao": "Sorvete e chocolate na Recoleta e em Palermo, dulce de leche granizado muito recomendado.", "custo_aproximado": "Consultar perto da viagem", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasargentina.com/buenos-aires/buenos-aires-com-crianca-roteiro/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "El Sanjuanino", "categoria": "lanchonete", "descricao": "Empanadas baratas na Recoleta, prato que criança brasileira costuma amar.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasargentina.com/buenos-aires/o-que-fazer-com-criancas-em-buenos-aires/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "La Cocina", "categoria": "lanchonete", "descricao": "Empanadas em Palermo, a de humita é famosa entre moradores.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://asklocals.com/Argentina/Buenos-Aires/3sba/Best-Food-In-Buenos-Aires-2026", "fonte_tipo": "google", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Feria de Mataderos", "categoria": "passeio", "descricao": "Feira regional aos domingos com locro, humita e choripán. Levar dinheiro vivo.", "custo_aproximado": "Choripán a partir de cerca de US$ 4", "custo_por_pessoa_brl": null, "fonte_url": "https://asklocals.com/Argentina/Buenos-Aires/3sba/Best-Food-In-Buenos-Aires-2026", "fonte_tipo": "google", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Temaikèn", "categoria": "passeio", "descricao": "Bioparque em Escobar. Comprar ingresso online antes e já resolver o transporte de ida e volta.", "custo_aproximado": "Consultar perto da viagem", "custo_por_pessoa_brl": null, "fonte_url": "https://mylittlebuenosaires.com/blog/buenos-aires-com-criancas-passeios-parques-e-dicas/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "República de los Niños", "categoria": "criancas", "descricao": "Entrada gratuita em La Plata, levar piquenique e chegar cedo para trem e barco.", "custo_aproximado": "Entrada grátis", "custo_por_pessoa_brl": 0, "fonte_url": "https://aguiarbuenosaires.com/republica-de-los-ninos/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}];
@@ -190,14 +192,14 @@ const ORCAMENTO_PADRAO = [
   ["estrada", "Estrada Caçador a Foz: gasolina, pedágios e estacionamento", 1394],
   ["fronteira", "Hotel em Foz (2 noites) e transfer até Puerto Iguazú", 1100],
   ["airbnb", "Airbnb no Uruguai", 1600], ["ferry", "Ferry", 600],
-  ["alimentacao", "Alimentação", 3200], ["passeios", "Passeios e noite romântica", 1700],
+  ["alimentacao", "Alimentação (22 dias)", 3520], ["passeios", "Passeios e noite romântica", 1700],
   ["transporte", "Transporte local nas cidades", 600],
   ["seguro", "Seguro e imprevistos", 800]];
 const MALAS = "Comprar tarifa com mala despachada de 20 kg ou mais incluída para pelo menos 2 passageiros, ou adicionar as malas no ato da compra, nunca depois.";
 function padroes() {
   const L = [];
   const add = (colecao, id, dados) => L.push({ colecao, id, dados });
-  add("config", "geral", { presentes: 0, teto: 16000, aeroporto: "Puerto Iguazú (IGR)", versao: 5 });
+  add("config", "geral", { presentes: 0, teto: 16000, aeroporto: "Puerto Iguazú (IGR)", versao: 6 });
   ["2027-08", "2027-09", "2027-10", "2027-11", "2027-12", "2028-01", "2028-02", "2028-03"]
     .forEach(m => add("meses", m, { mes: m, guardado: 0 }));
   ORCAMENTO_PADRAO.forEach(([id, nome, alvo], i) => add("orcamento", id, { nome, alvo, ordem: i }));
@@ -488,6 +490,12 @@ async function carregar(silencioso) {
       });
       const g = S.itens.config.geral;
       salvarItem("config", "geral", { ...g, teto: Number(g.teto) === 15000 ? 16000 : g.teto, aeroporto: g.aeroporto || "Puerto Iguazú (IGR)", versao: 5 });
+    }
+    // Atualização 6: alimentação para 22 dias
+    if (S.itens.config.geral && (S.itens.config.geral.versao || 1) < 6) {
+      const a = S.itens.orcamento.alimentacao;
+      if (a && Number(a.alvo) === 3200) salvarItem("orcamento", "alimentacao", { ...a, nome: "Alimentação (22 dias)", alvo: 3520 });
+      salvarItem("config", "geral", { ...S.itens.config.geral, versao: 6 });
     }
     S.carregado = true; S.ultimoLoad = Date.now();
     if (S.ui.aba === "recs") { const nv = S.recs.filter(x => x.novo); if (nv.length) { nv.forEach(x => { S.novosSessao.add(x.id); x.novo = false; }); api("rec_vistas").catch(() => {}); } }
@@ -1122,7 +1130,21 @@ async function exportarPDF() {
   } catch (e) { toast("Não foi possível gerar o PDF: " + e.message); }
 }
 
+/* ---------- Aviso de versão nova ---------- */
+async function verificarVersao() {
+  if (DEMO || !/^https?:/.test(location.protocol)) return;
+  try {
+    const t = await (await fetch(location.pathname + "?v=" + Date.now(), { cache: "no-store" })).text();
+    const m = t.match(/const APP_VERSAO = "([^"]+)"/);
+    if (m && m[1] !== APP_VERSAO) $("#nova-versao").hidden = false;
+  } catch {}
+}
+ACOES["atualizar-app"] = () => { location.replace(location.pathname + "?v=" + Date.now()); };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") verificarVersao(); });
+
 /* ---------- Início ---------- */
+$("#versao-app").textContent = APP_VERSAO;
+setTimeout(verificarVersao, 3000);
 if (DEMO) $("#aviso-demo").hidden = false;
 if (!DEMO && !S.codigo) telaLogin(); else carregar();
 }

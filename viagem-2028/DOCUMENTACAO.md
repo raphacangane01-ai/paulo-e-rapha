@@ -1,7 +1,7 @@
 # Documentação Técnica e Manual do Usuário
 
 Sistema: Viagem em Família 2028 (app de planejamento da viagem ao Uruguai e a Buenos Aires)
-Versão atual: 2.1
+Versão atual: 2.2
 Desenvolvido por: Raphaella Cangane
 Diretório: viagem-familia-2028/ (publicado em https://raphacangane01-ai.github.io/paulo-e-rapha/viagem-2028/, pasta viagem-2028 do repositório paulo-e-rapha)
 
@@ -35,6 +35,7 @@ Etapas principais:
 
 | Versão / Data | O que mudou |
 | --- | --- |
+| 2.2 / 15/12/2026 | Alimentação ajustada para 22 dias (R$ 3.520; total-alvo R$ 15.114, folga de R$ 886); versão exibida no rodapé; aviso "Saiu uma versão nova do app" com botão para atualizar; atualização automática 6 |
 | 2.1 / 15/12/2026 | Recomendação encaixada no roteiro some do Encaixar favorita e da lista principal de Dicas, aparece no filtro No roteiro com o dia e o momento, e volta ao ser tirada do dia |
 | 2.0 / 15/12/2026 | Rota pela fronteira: 22 dias (06 a 27/03), estrada Caçador a Foz, voos Puerto Iguazú a Buenos Aires e Buenos Aires a Montevidéu, volta por Puerto Iguazú e Ciudad del Este; tema visual de Foz; teto de R$ 16.000; novo orçamento (total-alvo R$ 14.794); tarefas e reservas da fronteira; avisos de malas e da cota do Paraguai nos cartões dos dias 2 e 21; atualização automática 5 |
 | 1.3 / 14/12/2026 | Rota a partir da casa da tia (Comodoro Rivadavia 280, Quilmes) em cada dia de Buenos Aires, com botão para abrir no Google Maps; jantar na Cervecería Quilmes em 14/03; reservas de cartões SUBE e da cervejaria; coluna Rota na exportação; atualização automática 4 |
@@ -250,4 +251,5 @@ Se a internet cair, continue usando: as edições ficam guardadas no aparelho e 
 | Planilha ou PDF não baixa | Biblioteca externa bloqueada pela rede | Tentar em outra rede ou navegador |
 | Reserva paga não aparece no Orçamento | Valor zerado ou item do orçamento em branco | Preencher o valor e escolher o item na reserva |
 | Comprovante não abre | Link de 1 hora expirou | Fechar e abrir os Detalhes da reserva, ou tocar em Carregar |
+| App no celular não mostra as mudanças | Ícone da tela inicial aponta para a prévia antiga do Claude, ou a página ficou em cache | Conferir a versão no rodapé; tocar em Atualizar agora no aviso; se aparecer a faixa de Modo demonstração, apagar o ícone e adicionar de novo a partir do link do GitHub |
 | Dados diferentes entre os celulares | Um aparelho ficou sem conexão | Tocar no botão de atualizar no topo |
