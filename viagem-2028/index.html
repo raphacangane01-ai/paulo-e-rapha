@@ -185,7 +185,7 @@ const ETAPAS = [
 function padroes() {
   const L = [];
   const add = (colecao, id, dados) => L.push({ colecao, id, dados });
-  add("config", "geral", { presentes: 0, teto: 15000, aeroporto: "", versao: 3 });
+  add("config", "geral", { presentes: 0, teto: 15000, aeroporto: "", versao: 4 });
   ["2027-08", "2027-09", "2027-10", "2027-11", "2027-12", "2028-01", "2028-02", "2028-03"]
     .forEach(m => add("meses", m, { mes: m, guardado: 0 }));
   [["passagens", "Passagens", 4800], ["airbnb", "Airbnb no Uruguai", 1600], ["ferry", "Ferry", 600],
@@ -215,7 +215,7 @@ function padroes() {
     ["pde", "Playa Brava e península", "A pé e ônibus local", { manha: "A mão na areia na Playa Brava", tarde: "Península: porto e farol" }],
     ["pde", "Casapueblo", "Ônibus local ou táxi até a Casapueblo", { tarde: "Museu da Casapueblo", noite: "Cerimônia do Sol no pôr do sol" }],
     ["col", "Colonia del Sacramento", "Ônibus de Punta del Este a Colonia", { manha: "Ônibus para Colonia", tarde: "Bairro histórico e farol", noite: "Pôr do sol no rio" }],
-    ["bsas", "Chegada em Buenos Aires", "Ferry só de ida Colonia a Buenos Aires", { manha: "Ferry para Buenos Aires", tarde: "Chegada na casa da tia e descanso" }],
+    ["bsas", "Chegada em Buenos Aires", "Ferry só de ida Colonia a Buenos Aires e Uber até Quilmes", { manha: "Ferry para Buenos Aires", tarde: "Chegada na casa da tia e descanso", jantar: "Jantar na Cervecería Quilmes (restaurante do parque)" }],
     ["bsas", "Centro e La Boca", "Metrô, ônibus ou táxi", { manha: "Plaza de Mayo e Galerías Pacífico", almoco: "Almoço no Centro", tarde: "La Boca: Caminito e estádio do Boca (La Bombonera)" }],
     ["bsas", "Temaikèn", "Trem ou excursão até Escobar", { manha: "Temaikèn (Escobar)", tarde: "Temaikèn (Escobar)" }],
     ["bsas", "Belgrano e Costanera Norte", "Ônibus ou táxi", { manha: "Barrio Chino (Belgrano)", almoco: "Almoço no Barrio Chino", tarde: "Tierra Santa (Costanera Norte)" }],
@@ -229,11 +229,28 @@ function padroes() {
     ["bsas", "Casa Rosada e malas", "Metrô ou ônibus", { manha: "Visita guiada à Casa Rosada (inscrição prévia)", tarde: "Tarde livre e arrumar as malas" }],
     ["bsas", "Volta para casa", "Avião de volta e carro até Caçador", { manha: "Voo de volta", tarde: "Carro do aeroporto até Caçador" }],
   ];
+  const CASA = "Casa da tia: calle Comodoro Rivadavia 280, Quilmes. ";
+  const ROCA = "Trem Roca da estação Quilmes até Constitución (cerca de 30 min)";
+  const ROTAS = {
+    8: "Ferry chega ao porto de Buenos Aires. Uber do porto até a casa da tia em Quilmes. À noite, jantar na Cervecería Quilmes, perto de casa (a pé ou Uber curto).",
+    9: ROCA + ", metrô linha C até a região da Plaza de Mayo e Galerías Pacífico a pé. Uber curto até La Boca. Volta: Uber até Constitución e trem Roca, ou Uber direto até Quilmes.",
+    10: "Uber, excursão com transfer ou carro alugado por um dia até o Temaikèn, em Escobar. De transporte público leva cerca de 3 horas só a ida.",
+    11: ROCA + ", metrô até Retiro e trem Mitre até a estação Belgrano C (Barrio Chino ao lado). Uber curto até o Tierra Santa, na Costanera Norte. Volta de Uber.",
+    12: ROCA + ", metrô até Retiro e trem Mitre até Tigre. Parque de la Costa e Puerto de Frutos ficam perto da estação.",
+    13: ROCA + ", ônibus ou Uber curto até San Telmo. Puerto Madero a pé. Uber curto até o Salón 1923, na Avenida de Mayo. Volta por Constitución.",
+    14: ROCA + ", metrô ou Uber curto até a Recoleta. Calle Arroyo e El Ateneo a pé a partir do cemitério.",
+    15: "Trem Roca direto da estação Quilmes até La Plata. Uber curto até a República de los Niños e até o Museu de La Plata.",
+    16: "Uber ou carro alugado por um dia até Campanópolis, em González Catán. Sair cedo; transporte público é muito demorado.",
+    17: ROCA + " e metrô até a Plaza Italia (Palermo). À noite, o casal vai de Uber ao Michelangelo, em San Telmo, e volta de Uber para Quilmes.",
+    18: ROCA + " e metrô até Almagro. Uber curto até o Prohibido No Tocar, na Recoleta. À noite, Uber para a milonga e volta de Uber.",
+    19: ROCA + " e metrô até a Plaza de Mayo para a Casa Rosada. Tarde em casa para as malas.",
+    20: "Uber da casa da tia até o aeroporto. Conferir horário do voo e sair com folga.",
+  };
   D.forEach(([cidade, titulo, transporte, m], i) => {
     const data = isoLocal(new Date(2028, 2, 7 + i));
     const momentos = {};
     MOMENTOS.forEach(x => momentos[x.k] = { texto: m[x.k] || "", feito: false, rec: null });
-    add("dias", String(i + 1).padStart(2, "0"), { n: i + 1, data, cidade, titulo, transporte, momentos });
+    add("dias", String(i + 1).padStart(2, "0"), { n: i + 1, data, cidade, titulo, transporte, momentos, rota: ROTAS[i + 1] ? CASA + ROTAS[i + 1] : "" });
   });
   [["hosp-mvd", "hospedagem", "Airbnb em Montevidéu", "2028-03-07", "2028-03-10", "airbnb", "mvd"],
    ["hosp-pde", "hospedagem", "Airbnb em Punta del Este", "2028-03-10", "2028-03-13", "airbnb", "pde"],
@@ -244,6 +261,8 @@ function padroes() {
    ["bus-pde", "transporte", "Ônibus Montevidéu a Punta del Este", "2028-03-10", "", "transporte", "pde"],
    ["bus-col", "transporte", "Ônibus Punta del Este a Colonia", "2028-03-13", "", "transporte", "col"],
    ["ferry", "transporte", "Ferry Colonia a Buenos Aires (só ida)", "2028-03-14", "", "ferry", "bsas"],
+   ["sube", "transporte", "Cartões SUBE e recargas", "2028-03-14", "2028-03-25", "transporte", "bsas", "Um cartão por pessoa, com recarga para trem, metrô e ônibus. Registrar o cartão deixa a tarifa mais barata."],
+   ["cerveceria", "passeio", "Jantar na Cervecería Quilmes", "2028-03-14", "", "alimentacao", "bsas", "Restaurante do parque da cervejaria, em Quilmes. Conferir se abre às terças. O tour pela fábrica é só para maiores de 18 anos."],
    ["casarosada", "passeio", "Visita guiada à Casa Rosada", "2028-03-25", "", "", "bsas", "Gratuita, com inscrição prévia no site oficial; conferir se as visitas estão abertas."],
    ["voo-volta", "transporte", "Voo de volta de Buenos Aires", "2028-03-26", "", "passagens", "bsas"],
    ["boca", "passeio", "Visita ao estádio do Boca (La Bombonera)", "2028-03-15", "", "passeios", "bsas", "Conferir se não há jogo no dia."],
@@ -400,17 +419,29 @@ async function carregar(silencioso) {
     r.itens.forEach(x => { if (novo[x.colecao]) novo[x.colecao][x.id] = x.dados; });
     for (const p of Object.values(pend)) { if (p.acao === "salvar") novo[p.colecao][p.id] = p.dados; else delete novo[p.colecao][p.id]; }
     S.itens = novo; S.recs = r.recomendacoes || []; S.envios = r.envios || [];
-    // Atualizações 2 e 3 (14/12/2026): roteiro agrupado por região, aba Reservas e novos passeios
-    if (S.itens.config.geral && !(S.itens.config.geral.versao >= 3)) {
+    // Atualizações automáticas dos dados (14/12/2026)
+    const ver = (S.itens.config.geral || {}).versao || 1;
+    if (S.itens.config.geral && ver < 4) {
       padroes().forEach(x => {
-        if (x.colecao === "dias") salvarItem("dias", x.id, x.dados);
-        else if (x.colecao === "reservas") {
+        if (x.colecao === "dias") {
+          const atual = S.itens.dias[x.id];
+          if (!atual || ver < 3) salvarItem("dias", x.id, x.dados);
+          else {
+            const novo = { ...atual };
+            if (!novo.rota) novo.rota = x.dados.rota;
+            if (x.id === "08") {
+              if (!novo.momentos.jantar?.texto) novo.momentos.jantar = { ...(novo.momentos.jantar || {}), texto: x.dados.momentos.jantar.texto, feito: false, rec: null };
+              if (novo.transporte === "Ferry só de ida Colonia a Buenos Aires") novo.transporte = x.dados.transporte;
+            }
+            salvarItem("dias", x.id, novo);
+          }
+        } else if (x.colecao === "reservas") {
           const atual = S.itens.reservas[x.id];
           if (!atual) salvarItem("reservas", x.id, x.dados);
-          else if (x.id === "tango" && atual.status === "a_reservar") salvarItem("reservas", x.id, { ...atual, titulo: x.dados.titulo, obs: x.dados.obs });
+          else if (x.id === "tango" && atual.status === "a_reservar" && ver < 3) salvarItem("reservas", x.id, { ...atual, titulo: x.dados.titulo, obs: x.dados.obs });
         }
       });
-      salvarItem("config", "geral", { ...S.itens.config.geral, versao: 3 });
+      salvarItem("config", "geral", { ...S.itens.config.geral, versao: 4 });
     }
     S.carregado = true; S.ultimoLoad = Date.now();
     if (S.ui.aba === "recs") { const nv = S.recs.filter(x => x.novo); if (nv.length) { nv.forEach(x => { S.novosSessao.add(x.id); x.novo = false; }); api("rec_vistas").catch(() => {}); } }
@@ -655,6 +686,7 @@ function telaRoteiro() {
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><span class="pill" style="background:${CIDADES[d.cidade].c1};color:#fff"><i class="ti ti-map-pin"></i>${CIDADES[d.cidade].nome}</span><span class="muted">${SEMANA[dt.getDay()]}, ${dt.toLocaleDateString("pt-BR")}</span></div>
     <label class="campo">Título do dia<input class="in" style="font-weight:700;font-size:18px" data-b="dias|${did}|titulo" value="${esc(d.titulo)}"></label>
     <label class="campo" style="margin-top:10px"><span><i class="ti ${icTransp}"></i> Transporte do dia</span><input class="in" data-b="dias|${did}|transporte" value="${esc(d.transporte)}" placeholder="Sem deslocamento"></label>
+    ${d.cidade === "bsas" ? `<label class="campo" style="margin-top:10px"><span><i class="ti ti-map-route"></i> Rota a partir da casa da tia</span><textarea class="in" data-b="dias|${did}|rota" placeholder="Como chegar saindo de Quilmes">${esc(d.rota || "")}</textarea></label>${d.rota ? `<a class="btn sec mini" style="margin-top:6px" target="_blank" rel="noopener" href="https://www.google.com/maps/dir/?api=1&origin=${encodeURIComponent("Comodoro Rivadavia 280, Quilmes, Buenos Aires")}&destination=${encodeURIComponent((d.momentos?.manha?.texto || d.titulo) + ", Buenos Aires")}&travelmode=transit"><i class="ti ti-map-2"></i>Abrir rota no Google Maps</a>` : ""}` : ""}
     ${(d.n === 1 || d.n === 20) ? `<p class="muted" style="margin:8px 0 0"><i class="ti ti-plane"></i> Aeroporto: ${esc(c.aeroporto || "ainda não definido (ajuste no Resumo)")}</p>` : ""}
   </section>
   ${blocoReservasDia(d)}
@@ -982,7 +1014,7 @@ function tabelasExport() {
   T["Orçamento"] = [["Item", "Valor-alvo", "Gasto real", "Diferença"], ...k.itens.map(i => [i.nome, Number(i.alvo) || 0, k.gastoItem(i.id), (Number(i.alvo) || 0) - k.gastoItem(i.id)]), ["Total", k.alvo, k.gasto, k.alvo - k.gasto]];
   T["Lançamentos"] = [["Data", "Item", "Descrição", "Valor"], ...k.lanc.sort((a, b) => (a.data || "").localeCompare(b.data || "")).map(l => [dBR(l.data), S.itens.orcamento[l.item]?.nome || "", l.descricao || "", Number(l.valor) || 0])];
   T["Cronograma"] = [["Data", "Tarefa", "Período", "Feita"], ...lista("tarefas").sort((a, b) => (a.data || "").localeCompare(b.data || "")).map(t => [dBR(t.data), t.titulo, t.periodo || "", t.feito ? "Sim" : "Não"])];
-  T["Roteiro"] = [["Dia", "Data", "Cidade", "Título", "Transporte", ...MOMENTOS.map(m => m.n)], ...lista("dias").sort((a, b) => a.n - b.n).map(d => [d.n, dBR(d.data), CIDADES[d.cidade].nome, d.titulo, d.transporte, ...MOMENTOS.map(m => { const x = d.momentos?.[m.k] || {}; return (x.texto || "") + (x.feito ? " (feito)" : ""); })])];
+  T["Roteiro"] = [["Dia", "Data", "Cidade", "Título", "Transporte", "Rota", ...MOMENTOS.map(m => m.n)], ...lista("dias").sort((a, b) => a.n - b.n).map(d => [d.n, dBR(d.data), CIDADES[d.cidade].nome, d.titulo, d.transporte, d.rota || "", ...MOMENTOS.map(m => { const x = d.momentos?.[m.k] || {}; return (x.texto || "") + (x.feito ? " (feito)" : ""); })])];
   T["Reservas"] = [["Tipo", "Reserva", "Cidade", "Início", "Fim", "Horário", "Código", "Local", "Contato", "Valor", "Situação", "Link"], ...listaReservas().map(r => [TIPOS_RES[r.tipo]?.n || "", r.titulo, CIDADES[r.cidade]?.nome || "", dBR(r.inicio), dBR(r.fim), r.hora || "", r.codigo || "", r.local || "", r.contato || "", Number(r.valor) || 0, (STATUS_RES[r.status] || [])[1] || "", r.link || ""])];
   T["Recomendações aprovadas"] = [["Cidade", "Nome", "Categoria", "Custo", "Já fui", "Fonte"], ...S.recs.filter(r => r.quero_visitar && !r.descartada).map(r => [r.cidade, r.nome, CATS[r.categoria]?.n || "", r.custo_aproximado, r.ja_fui ? "Sim" : "Não", r.fonte_url || ""])];
   return T;

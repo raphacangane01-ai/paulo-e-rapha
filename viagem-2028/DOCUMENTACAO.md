@@ -1,7 +1,7 @@
 # Documentação Técnica e Manual do Usuário
 
 Sistema: Viagem em Família 2028 (app de planejamento da viagem ao Uruguai e a Buenos Aires)
-Versão atual: 1.2
+Versão atual: 1.3
 Desenvolvido por: Raphaella Cangane
 Diretório: viagem-familia-2028/ (publicado em https://raphacangane01-ai.github.io/paulo-e-rapha/viagem-2028/, pasta viagem-2028 do repositório paulo-e-rapha)
 
@@ -35,6 +35,7 @@ Etapas principais:
 
 | Versão / Data | O que mudou |
 | --- | --- |
+| 1.3 / 14/12/2026 | Rota a partir da casa da tia (Comodoro Rivadavia 280, Quilmes) em cada dia de Buenos Aires, com botão para abrir no Google Maps; jantar na Cervecería Quilmes em 14/03; reservas de cartões SUBE e da cervejaria; coluna Rota na exportação; atualização automática 4 |
 | 1.2 / 14/12/2026 | Buenos Aires reorganizado com El Ateneo, Basílica María Auxiliadora, Floralis Genérica, Barrio Chino, Casa Rosada, Galerías Pacífico, Calle Arroyo, Mercado de San Telmo, Recoleta, Campanópolis, Salón 1923 e tango no Michelangelo; 19 reservas iniciais; atualização automática 3 |
 | 1.1 / 14/12/2026 | Aba Reservas (16 reservas iniciais), comprovantes em PDF ou foto, lançamento automático no Orçamento, Onde dormimos em cada dia, roteiro de Buenos Aires agrupado por região, Tierra Santa, Parque de la Costa, estádio do Boca e noite de milonga, segredos guardados na tabela segredos |
 | 1.0 / 14/12/2026 | Primeira versão: 6 abas, tema por cidade, Supabase com código da família, endpoint da Muse, 23 recomendações iniciais, exportação em planilha e PDF, modo demonstração |
@@ -140,7 +141,7 @@ Reservas:
 | Onde dormimos | Hospedagem com check-in até a data do dia e check-out depois dele |
 | Reservas do dia | Transportes e passeios com data de início igual ao dia |
 | Comprovantes | Fotos acima de 1,5 MB são reduzidas para 1.800 px antes do envio; o link para abrir vale 1 hora |
-| Atualização 3 | Na primeira abertura depois da versão 1.2, o app grava o roteiro novo, cria as reservas iniciais que faltarem, atualiza o nome da reserva de tango se ainda estiver A reservar e marca `versao: 3` na configuração |
+| Atualização automática | Na abertura, se `versao` for menor que 4: versões antigas (1 e 2) recebem o roteiro novo inteiro; a versão 3 mantém o que foi editado e só ganha a rota de cada dia e o jantar na cervejaria no dia 8. Reservas iniciais que faltarem são criadas. Ao final, grava `versao: 4` |
 
 Encaixe no roteiro (só aparecem favoritas da cidade do dia):
 
