@@ -770,16 +770,17 @@ function telaRecs() {
   let rs = S.recs.slice();
   if (f.fCidade !== "todas") rs = rs.filter(r => KEY_DA_CIDADE[r.cidade] === f.fCidade);
   if (f.fCat !== "todas") rs = rs.filter(r => r.categoria === f.fCat);
-  const filtrosStatus = { ativas: r => !r.descartada, novas: r => S.novosSessao.has(r.id), fav: r => r.quero_visitar && !r.descartada, fui: r => r.ja_fui, desc: r => r.descartada };
+  const noRot = recsNoRoteiro(); const livre = r => !noRot[r.id];
+  const filtrosStatus = { ativas: r => !r.descartada && livre(r), novas: r => S.novosSessao.has(r.id) && livre(r), fav: r => r.quero_visitar && !r.descartada && livre(r), rot: r => !!noRot[r.id], fui: r => r.ja_fui, desc: r => r.descartada };
   rs = rs.filter(filtrosStatus[f.fStatus] || filtrosStatus.ativas);
   const grupos = REC_CIDADES.map(ck => ({ ck, rs: rs.filter(r => KEY_DA_CIDADE[r.cidade] === ck) })).filter(g => g.rs.length);
-  const favs = S.recs.filter(r => r.quero_visitar && !r.descartada).length;
+  const favs = S.recs.filter(r => r.quero_visitar && !r.descartada && livre(r)).length; const nRot = S.recs.filter(r => noRot[r.id]).length;
   return `
   <section class="card" style="display:grid;gap:10px">
     <div class="filtros" role="group" aria-label="Cidade">${[["todas", "Todas"], ...REC_CIDADES.map(k => [k, CIDADES[k].nome])].map(([k, n]) => `<button data-fc="${k}" aria-pressed="${f.fCidade === k}">${n}</button>`).join("")}</div>
-    <div class="filtros" role="group" aria-label="Situação">${[["ativas", "Todas"], ["novas", "Novas"], ["fav", `Quero visitar (${favs})`], ["fui", "Já fui"], ["desc", "Descartadas"]].map(([k, n]) => `<button data-fs="${k}" aria-pressed="${f.fStatus === k}">${n}</button>`).join("")}</div>
+    <div class="filtros" role="group" aria-label="Situação">${[["ativas", "Todas"], ["novas", "Novas"], ["fav", `Quero visitar (${favs})`], ["rot", `No roteiro (${nRot})`], ["fui", "Já fui"], ["desc", "Descartadas"]].map(([k, n]) => `<button data-fs="${k}" aria-pressed="${f.fStatus === k}">${n}</button>`).join("")}</div>
     <select class="in" data-fcat aria-label="Categoria"><option value="todas">Todas as categorias</option>${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${f.fCat === k ? "selected" : ""}>${v.n}</option>`).join("")}</select>
-    <p class="muted" style="margin:0">${rs.length} recomendaç${rs.length === 1 ? "ão" : "ões"}. As marcadas como Quero visitar aparecem para encaixar no roteiro.</p>
+    <p class="muted" style="margin:0">${rs.length} recomendaç${rs.length === 1 ? "ão" : "ões"}. As marcadas como Quero visitar aparecem para encaixar no roteiro; as já encaixadas ficam em No roteiro.</p>
   </section>
   ${grupos.map(g => `<div class="cidade-tit" style="--cor:${CIDADES[g.ck].c1}">${CIDADES[g.ck].nome}</div>${g.rs.map(cardRec).join("")}`).join("") || `<div class="card vazio">Nenhuma recomendação com esses filtros.</div>`}
   <section class="card"><h2><i class="ti ti-clipboard-text"></i>Colar atualização da Muse</h2>
@@ -791,13 +792,23 @@ function telaRecs() {
     ${S.envios.map(e => `<div class="linha"><i class="ti ${e.origem === "muse" ? "ti-robot" : "ti-clipboard"}" style="font-size:22px;color:var(--c1)"></i><div class="cresce"><b>${new Date(e.recebido_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</b><div class="muted">${e.origem === "muse" ? "Muse" : "Colado no app"}: ${e.novas} novas, ${e.atualizadas} atualizadas${(e.erros || []).length ? `, ${e.erros.length} com erro` : ""}</div></div></div>`).join("") || `<p class="muted">Nenhum envio registrado ainda.</p>`}
   </section>`;
 }
+// Onde cada recomendação está encaixada no roteiro: id -> [{ n, momento }]
+function recsNoRoteiro() {
+  const mapa = {};
+  lista("dias").sort((a, b) => a.n - b.n).forEach(d => MOMENTOS.forEach(m => {
+    const id = d.momentos?.[m.k]?.rec; if (id) (mapa[id] ||= []).push({ n: d.n, momento: m.n });
+  }));
+  return mapa;
+}
 function cardRec(r) {
+  const onde = recsNoRoteiro()[r.id];
   const cat = CATS[r.categoria] || CATS.outro;
   const icF = { blog: "ti-article", instagram: "ti-brand-instagram", tiktok: "ti-brand-tiktok", google: "ti-brand-google" }[r.fonte_tipo] || "ti-link";
   return `<article class="rec ${r.quero_visitar ? "fav" : ""} ${r.descartada ? "desc" : ""}">
     <div style="display:flex;gap:8px;align-items:flex-start"><h3 class="cresce">${esc(r.nome)}</h3>${S.novosSessao.has(r.id) ? `<span class="pill p-novo">Novo</span>` : ""}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill p-neu"><i class="ti ${cat.i}"></i>${cat.n}</span><span class="pill p-neu"><i class="ti ti-cash"></i>${esc(r.custo_aproximado)}</span></div>
     ${r.descricao ? `<p style="margin:0">${esc(r.descricao)}</p>` : ""}
+    ${onde ? `<div class="recchip" style="margin:0"><i class="ti ti-route"></i><span class="cresce">${onde.map(o => `Dia ${o.n}, ${o.momento.toLowerCase()}`).join(" · ")}</span></div>` : ""}
     <div class="muted" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${r.fonte_url && /^https:\/\//i.test(r.fonte_url) ? `<a href="${esc(r.fonte_url)}" target="_blank" rel="noopener"><i class="ti ${icF}"></i> Ver fonte</a>` : ""}${r.data_pesquisa ? `<span>pesquisado em ${dBR(r.data_pesquisa)}</span>` : ""}</div>
     <div class="acoes">
       <label class="tog"><input type="checkbox" data-rm="${r.id}|quero_visitar" ${r.quero_visitar ? "checked" : ""}><i class="ti ti-star"></i>Quero visitar</label>
@@ -944,7 +955,8 @@ function confirmar(titulo, texto, rotulo, acao) {
 function modalEncaixar(did, mk) {
   const d = S.itens.dias[did]; const m = MOMENTOS.find(x => x.k === mk);
   const nomeCid = CIDADES[d.cidade].nome;
-  const ops = S.recs.filter(r => r.quero_visitar && !r.descartada && KEY_DA_CIDADE[r.cidade] === d.cidade && m.cats.includes(r.categoria));
+  const noRot = recsNoRoteiro();
+  const ops = S.recs.filter(r => r.quero_visitar && !r.descartada && !noRot[r.id] && KEY_DA_CIDADE[r.cidade] === d.cidade && m.cats.includes(r.categoria));
   modalEncaixar.alvo = { did, mk };
   abrirModal(`<h2>${m.n} do dia ${d.n}</h2><p class="muted" style="margin:0">Favoritas de ${nomeCid} que combinam com ${m.n.toLowerCase()}: ${m.cats.filter(c => c !== "outro").map(c => CATS[c].n.toLowerCase()).join(", ")}.</p>
     ${ops.map(r => `<button class="rec" style="text-align:left;cursor:pointer" data-act="escolher-rec" data-id="${r.id}"><b>${esc(r.nome)}</b><span class="muted"><i class="ti ${CATS[r.categoria].i}"></i> ${CATS[r.categoria].n} · ${esc(r.custo_aproximado)}</span></button>`).join("") ||

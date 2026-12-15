@@ -1,7 +1,7 @@
 # Documentação Técnica e Manual do Usuário
 
 Sistema: Viagem em Família 2028 (app de planejamento da viagem ao Uruguai e a Buenos Aires)
-Versão atual: 2.0
+Versão atual: 2.1
 Desenvolvido por: Raphaella Cangane
 Diretório: viagem-familia-2028/ (publicado em https://raphacangane01-ai.github.io/paulo-e-rapha/viagem-2028/, pasta viagem-2028 do repositório paulo-e-rapha)
 
@@ -35,6 +35,7 @@ Etapas principais:
 
 | Versão / Data | O que mudou |
 | --- | --- |
+| 2.1 / 15/12/2026 | Recomendação encaixada no roteiro some do Encaixar favorita e da lista principal de Dicas, aparece no filtro No roteiro com o dia e o momento, e volta ao ser tirada do dia |
 | 2.0 / 15/12/2026 | Rota pela fronteira: 22 dias (06 a 27/03), estrada Caçador a Foz, voos Puerto Iguazú a Buenos Aires e Buenos Aires a Montevidéu, volta por Puerto Iguazú e Ciudad del Este; tema visual de Foz; teto de R$ 16.000; novo orçamento (total-alvo R$ 14.794); tarefas e reservas da fronteira; avisos de malas e da cota do Paraguai nos cartões dos dias 2 e 21; atualização automática 5 |
 | 1.3 / 14/12/2026 | Rota a partir da casa da tia (Comodoro Rivadavia 280, Quilmes) em cada dia de Buenos Aires, com botão para abrir no Google Maps; jantar na Cervecería Quilmes em 14/03; reservas de cartões SUBE e da cervejaria; coluna Rota na exportação; atualização automática 4 |
 | 1.2 / 14/12/2026 | Buenos Aires reorganizado com El Ateneo, Basílica María Auxiliadora, Floralis Genérica, Barrio Chino, Casa Rosada, Galerías Pacífico, Calle Arroyo, Mercado de San Telmo, Recoleta, Campanópolis, Salón 1923 e tango no Michelangelo; 19 reservas iniciais; atualização automática 3 |
@@ -146,7 +147,9 @@ Reservas:
 | Atualização automática 5 | Na abertura, se `versao` for menor que 5: o roteiro passa a ter 22 dias; os dias de 08 a 25/03 mantêm o que foi editado (casados pela data) e os dias 1, 2, 21 e 22 recebem o conteúdo novo; itens Passagens e Transporte do orçamento só mudam se ainda estiverem com os valores antigos; entram os itens Estrada e Fronteira; as tarefas de passagens e estacionamento ganham título e observação novos; as reservas de voo e estacionamento mudam nome, datas e cidade, preservando valor, código, situação e comprovantes; reservas novas são criadas; o teto passa de 15.000 para 16.000; recomendações não são tocadas. Grava `versao: 5` |
 | Atualização automática anterior | Na abertura, se `versao` for menor que 4: versões antigas (1 e 2) recebem o roteiro novo inteiro; a versão 3 mantém o que foi editado e só ganha a rota de cada dia e o jantar na cervejaria no dia 8. Reservas iniciais que faltarem são criadas. Ao final, grava `versao: 4` |
 
-Encaixe no roteiro (só aparecem favoritas da cidade do dia):
+Recomendações já encaixadas: uma recomendação usada em qualquer momento do roteiro não aparece no Encaixar favorita nem nos filtros Todas, Novas e Quero visitar da aba Dicas. Ela fica no filtro No roteiro, com o dia e o momento (ex.: Dia 10, almoço). Ao tirar do dia, volta às listas.
+
+Encaixe no roteiro (só aparecem favoritas da cidade do dia que ainda não estão no roteiro):
 
 | Momento | Categorias |
 | --- | --- |
