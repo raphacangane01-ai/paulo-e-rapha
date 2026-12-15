@@ -49,7 +49,7 @@ main{max-width:820px;margin:0 auto;padding:16px 14px 8px;display:grid;gap:14px}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .stat{background:var(--soft);border-radius:14px;padding:12px}
 .stat b{display:block;font-family:Outfit;font-size:22px;font-weight:700;line-height:1.15}
-.stat span{font-size:13px;color:var(--muted)}
+.stat span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
 .cd{text-align:center;background:var(--c1);color:#fff;border-radius:16px;padding:12px 4px}
 .cd b{font-family:Outfit;font-size:34px;font-weight:800;display:block;line-height:1}
 .cd span{font-size:12px;opacity:.9}
@@ -69,6 +69,7 @@ label.campo{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:6
 .in:focus{outline:none;border-color:var(--c1);box-shadow:0 0 0 3px color-mix(in srgb,var(--c1) 22%,transparent)}
 .din{position:relative}.din::before{content:"R$";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted)}.din .in{padding-left:34px}
 textarea.in{min-height:90px;resize:vertical}
+textarea.in.titulo{min-height:44px;resize:none;overflow-y:auto;line-height:1.35;max-height:calc(2.7em + 22px)}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:14px;border:0;background:var(--c1);color:#fff;font-weight:700;cursor:pointer}
 .btn.sec{background:var(--soft);color:var(--c1)}
 .btn.perigo{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
@@ -87,8 +88,9 @@ textarea.in{min-height:90px;resize:vertical}
 
 <style>
 .rodape{text-align:center;color:var(--muted);font-size:13px;padding:18px 12px 26px}
-nav.abas{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:20}
-nav.abas button{border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:10px;letter-spacing:-.01em;font-weight:700;color:var(--muted);padding:6px 0;min-height:52px;cursor:pointer;position:relative;border-radius:12px}
+nav.abas{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:6px 8px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.abas::-webkit-scrollbar{display:none}
+nav.abas button{flex:1 0 76px;scroll-snap-align:center;white-space:nowrap;border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:11px;padding-inline:4px !important;font-weight:700;color:var(--muted);padding:6px 0;min-height:52px;cursor:pointer;position:relative;border-radius:12px}
 nav.abas i{font-size:22px}
 nav.abas button[aria-current=page]{color:var(--c1);background:var(--soft)}
 nav.abas .bolha{position:absolute;top:2px;right:calc(50% - 22px);background:var(--c2);color:#1b1b1b;font-size:10px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
@@ -105,7 +107,7 @@ nav.abas .bolha{position:absolute;top:2px;right:calc(50% - 22px);background:var(
 <div id="toast" class="toast" hidden></div>
 
 <style>
-.dias{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -4px}
+.dias{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 28px 8px 2px;margin:0 -4px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
 .dias button{scroll-snap-align:start;flex:none;border:0;border-radius:16px;padding:8px 12px;min-width:74px;background:var(--card);cursor:pointer;display:grid;gap:0;text-align:left;border-bottom:4px solid var(--cor)}
 .dias button b{font-family:Outfit;font-size:15px}.dias button span{font-size:12px;color:var(--muted)}
 .dias button[aria-pressed=true]{background:var(--cor);color:#fff}.dias button[aria-pressed=true] span{color:#fff;opacity:.9}
@@ -113,7 +115,8 @@ nav.abas .bolha{position:absolute;top:2px;right:calc(50% - 22px);background:var(
 .mom>i{font-size:22px;color:var(--c1);background:var(--soft);width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
 .mom .rot{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
 .recchip{display:flex;align-items:center;gap:6px;margin-top:6px;background:color-mix(in srgb,var(--c2) 22%,var(--card));border-radius:10px;padding:4px 4px 4px 10px;font-size:14px;font-weight:600}
-.filtros{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.filtros{display:flex;gap:6px;overflow-x:auto;padding:0 28px 4px 0;scroll-padding-inline:8px;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 28px),transparent)}
+.filtros::after{content:"";flex:0 0 4px}
 .filtros button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:40px;font-weight:700;font-size:14px;cursor:pointer}
 .filtros button[aria-pressed=true]{background:var(--c1);border-color:var(--c1);color:#fff}
 .rec{border:1.5px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px;background:var(--card)}
@@ -139,7 +142,7 @@ nav.abas .bolha{position:absolute;top:2px;right:calc(50% - 22px);background:var(
 const SUPABASE_URL = "https://ghriygmhcuujaslmfjfw.supabase.co";
 /* ===================================== */
 
-const APP_VERSAO = "2.2";
+const APP_VERSAO = "2.3";
 const DEMO = !SUPABASE_URL;
 const URL_APP = SUPABASE_URL ? SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/app" : "";
 const RECS_INICIAIS = [{"cidade": "Montevidéu", "nome": "Parque Rodó", "categoria": "parque", "descricao": "Pedalinho, roda-gigante, biblioteca infantil num castelo medieval e feira no domingo de manhã. Meio dia barato colado na rambla.", "custo_aproximado": "Brinquedos R$ 15 a R$ 25 cada", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/montevideu/passeios-imperdiveis-em-uma-viagem-em-familia-em-montevideu/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Montevidéu", "nome": "Museo del Fútbol no Estádio Centenário", "categoria": "passeio", "descricao": "Taças, camisas históricas, Maracanazo de 1950 e subida à torre com vista panorâmica.", "custo_aproximado": "R$ 12 a R$ 20", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/montevideu/o-que-fazer-com-criancas-em-montevideu/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Montevidéu", "nome": "Espacio Ciencia (LATU)", "categoria": "criancas", "descricao": "Museu interativo de ciência, bom plano B para dia de chuva ou calor forte.", "custo_aproximado": "Consultar perto da viagem", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/montevideu/3-passeios-para-fazer-com-criancas-em-montevideu/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "Las Charruitas", "categoria": "lanchonete", "descricao": "Empanadas feitas na hora na Península, citada entre comer bem e gastar menos.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://cafeviagem.com/onde-comer-bem-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "Bar Arocena", "categoria": "lanchonete", "descricao": "Chivito famoso com bom custo-benefício perto do Enjoy Casino.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://cafeviagem.com/onde-comer-bem-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "Atrevida Pizzaria", "categoria": "restaurante", "descricao": "Pizzaria clássica perto do farol, lugar de famílias. Jantar seguro com criança.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://cafeviagem.com/onde-comer-bem-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "ÁRTICO no Porto", "categoria": "restaurante", "descricao": "Frutos do mar com excelente custo-benefício e vista no porto.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://cafeviagem.com/onde-comer-bem-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "Menu ejecutivo no almoço em Maldonado", "categoria": "restaurante", "descricao": "Combinado com entrada, prato e sobremesa em restaurantes simples. Truque clássico de viajante econômico.", "custo_aproximado": "R$ 50 a R$ 83", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/punta-del-este/como-economizar-muito-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Colonia", "nome": "Los Farolitos", "categoria": "lanchonete", "descricao": "Chivito barato onde os moradores almoçam, na Av. General Flores.", "custo_aproximado": "Poucos dólares", "custo_por_pessoa_brl": null, "fonte_url": "https://www.uruguaytourism.org/colonia-del-sacramento-restaurants/", "fonte_tipo": "google", "data_pesquisa": "2026-12-14"}, {"cidade": "Colonia", "nome": "Parrillada El Portón", "categoria": "restaurante", "descricao": "Parrilla uruguaia familiar, sem teatro turístico. Pedir tira de asado.", "custo_aproximado": "Familiar", "custo_por_pessoa_brl": null, "fonte_url": "https://www.uruguaytourism.org/colonia-del-sacramento-restaurants/", "fonte_tipo": "google", "data_pesquisa": "2026-12-14"}, {"cidade": "Colonia", "nome": "Farol de Colonia", "categoria": "passeio", "descricao": "Subida com vista do bairro histórico e do rio. Chegar antes das 10h ajuda nas fotos sem multidão.", "custo_aproximado": "R$ 14 a R$ 22", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/dicas/colonia-del-sacramento-no-uruguai/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Colonia", "nome": "Bicicleta pela estrada costeira", "categoria": "passeio", "descricao": "Pedalar margeando o Rio da Prata até as praias de água doce.", "custo_aproximado": "Aluguel a consultar", "custo_por_pessoa_brl": null, "fonte_url": "https://expresso222.com.br/turismo/colonia-do-sacramento-onde-ficar-e-comer-na-cidade-mais-charmosa-do-uruguai/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Museo Participativo de Ciencias Prohibido No Tocar", "categoria": "criancas", "descricao": "Museu onde tudo pode e deve ser tocado. Um dos mais recomendados para criança de 11 anos.", "custo_aproximado": "Consultar perto da viagem", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasargentina.com/buenos-aires/o-que-fazer-com-criancas-em-buenos-aires/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Planetário Galileo Galilei", "categoria": "gratuita", "descricao": "Formato de nave espacial em Palermo. Área externa com lago e meteorito é gratuita.", "custo_aproximado": "Área externa grátis", "custo_por_pessoa_brl": 0, "fonte_url": "https://dicasargentina.com/buenos-aires/3-passeios-para-fazer-com-criancas-em-buenos-aires/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Reserva Ecológica Costanera Sur", "categoria": "parque", "descricao": "Parque enorme e gratuito ao lado de Puerto Madero, trilhas planas para correr e andar de bicicleta.", "custo_aproximado": "Grátis", "custo_por_pessoa_brl": 0, "fonte_url": "https://dicasargentina.com/buenos-aires/buenos-aires-com-crianca-roteiro/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Plaza Inmigrantes de Armenia", "categoria": "criancas", "descricao": "Parquinho temático de navio pirata em Palermo, recomendado por mãe brasileira.", "custo_aproximado": "Grátis", "custo_por_pessoa_brl": 0, "fonte_url": "https://www.instagram.com/reel/DYvGwychOVX/", "fonte_tipo": "instagram", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Cadore", "categoria": "sorveteria", "descricao": "Sorveteria desde 1957. Pedir dulce de leche granizado e dividir o quarto de quilo.", "custo_aproximado": "Quarto cerca de R$ 33", "custo_por_pessoa_brl": null, "fonte_url": "https://gasparottoviajes.com/blog/sorvete-argentino-melhores-heladerias-buenos-aires/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Rapanui", "categoria": "sorveteria", "descricao": "Sorvete e chocolate na Recoleta e em Palermo, dulce de leche granizado muito recomendado.", "custo_aproximado": "Consultar perto da viagem", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasargentina.com/buenos-aires/buenos-aires-com-crianca-roteiro/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "El Sanjuanino", "categoria": "lanchonete", "descricao": "Empanadas baratas na Recoleta, prato que criança brasileira costuma amar.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasargentina.com/buenos-aires/o-que-fazer-com-criancas-em-buenos-aires/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "La Cocina", "categoria": "lanchonete", "descricao": "Empanadas em Palermo, a de humita é famosa entre moradores.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://asklocals.com/Argentina/Buenos-Aires/3sba/Best-Food-In-Buenos-Aires-2026", "fonte_tipo": "google", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Feria de Mataderos", "categoria": "passeio", "descricao": "Feira regional aos domingos com locro, humita e choripán. Levar dinheiro vivo.", "custo_aproximado": "Choripán a partir de cerca de US$ 4", "custo_por_pessoa_brl": null, "fonte_url": "https://asklocals.com/Argentina/Buenos-Aires/3sba/Best-Food-In-Buenos-Aires-2026", "fonte_tipo": "google", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Temaikèn", "categoria": "passeio", "descricao": "Bioparque em Escobar. Comprar ingresso online antes e já resolver o transporte de ida e volta.", "custo_aproximado": "Consultar perto da viagem", "custo_por_pessoa_brl": null, "fonte_url": "https://mylittlebuenosaires.com/blog/buenos-aires-com-criancas-passeios-parques-e-dicas/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "República de los Niños", "categoria": "criancas", "descricao": "Entrada gratuita em La Plata, levar piquenique e chegar cedo para trem e barco.", "custo_aproximado": "Entrada grátis", "custo_por_pessoa_brl": 0, "fonte_url": "https://aguiarbuenosaires.com/republica-de-los-ninos/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}];
@@ -533,7 +536,7 @@ function aplicarTema(c) {
 }
 function cidadeDoMomento() {
   if (S.ui.aba === "roteiro") return (S.itens.dias[S.ui.dia] || {}).cidade || "mvd";
-  if (S.ui.aba === "recs" && S.ui.fCidade !== "todas") return S.ui.fCidade;
+  if (S.ui.aba === "recs") return S.ui.fCidade !== "todas" ? S.ui.fCidade : "mvd";
   const hj = isoLocal(new Date());
   const prox = lista("dias").sort((a, b) => a.n - b.n).find(d => d.data >= hj);
   return prox ? prox.cidade : "bsas";
@@ -597,25 +600,34 @@ function renderAbas() {
 /* ---------- Cálculos ---------- */
 function calc() {
   const c = cfg(); const teto = Number(c.teto) || 16000; const presentes = Number(c.presentes) || 0;
-  const meta = Math.max(0, (teto - presentes) / 8);
   const meses = lista("meses").sort((a, b) => a.mes.localeCompare(b.mes));
   const extras = lista("depositos").reduce((s, d) => s + (Number(d.valor) || 0), 0);
   const somaMeses = meses.reduce((s, m) => s + (Number(m.guardado) || 0), 0);
   const guardado = presentes + somaMeses + extras;
+  // Meta mensal = (teto - presentes - já guardado) / meses ainda sem valor lançado
+  const restantes = meses.filter(m => !(Number(m.guardado) > 0)).length;
+  const meta = restantes ? Math.max(0, (teto - guardado) / restantes) : 0;
   const itens = lista("orcamento").sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
   const lanc = lista("lancamentos");
   const gastoItem = id => lanc.filter(l => l.item === id).reduce((s, l) => s + (Number(l.valor) || 0), 0);
   const alvo = itens.reduce((s, i) => s + (Number(i.alvo) || 0), 0);
   const gasto = itens.reduce((s, i) => s + gastoItem(i.id), 0);
-  return { teto, presentes, meta, meses, extras, somaMeses, guardado, falta: Math.max(0, teto - guardado), pct: Math.min(100, guardado / teto * 100), itens, lanc, gastoItem, alvo, gasto };
+  return { teto, presentes, meta, restantes, meses, extras, somaMeses, guardado, falta: Math.max(0, teto - guardado), pct: Math.min(100, guardado / teto * 100), itens, lanc, gastoItem, alvo, gasto };
 }
 function statusMes(m, meta) {
   const [y, mm] = m.mes.split("-").map(Number);
   const ini = new Date(y, mm - 1, 1), fim = new Date(y, mm, 1), agora = new Date();
-  if (meta <= 0 || (Number(m.guardado) || 0) >= meta - 0.005) return ["p-ok", "ti-circle-check", "Cumprido"];
+  if ((Number(m.guardado) || 0) > 0) return ["p-ok", "ti-circle-check", "Guardado"];
+  if (meta <= 0) return ["p-ok", "ti-circle-check", "Meta atingida"];
   if (agora >= fim) return ["p-bad", "ti-alert-triangle", "Atrasado"];
   if (agora >= ini) return ["p-warn", "ti-clock", "Este mês"];
   return ["p-neu", "ti-calendar", "A vir"];
+}
+
+function projecaoTxt(k) {
+  if (k.falta <= 0) return "Meta atingida: o teto da viagem já está guardado.";
+  if (k.restantes > 0) return `Guardando ${brl(k.meta)} em cada um dos ${k.restantes} mes${k.restantes > 1 ? "es" : ""} que faltam, a poupança fecha em março de 2028, véspera da viagem.`;
+  return `Os 8 aportes já foram lançados e ainda faltam ${brl(k.falta)}. Use um depósito extra até março de 2028.`;
 }
 
 /* ---------- Telas ---------- */
@@ -639,9 +651,10 @@ function telaResumo() {
     <div class="grid2">
       <div class="stat"><b>${brl(k.guardado)}</b><span>Já guardado</span></div>
       <div class="stat"><b>${brl(k.falta)}</b><span>Falta guardar</span></div>
-      <div class="stat"><b>${brl(k.meta)}</b><span>Meta mensal (8 meses)</span></div>
+      <div class="stat"><b>${brl(k.meta)}</b><span>Meta por mês</span><span style="display:block">${k.restantes} aporte${k.restantes === 1 ? "" : "s"} a fazer</span></div>
       <div class="stat"><b>${brl(k.teto)}</b><span>Teto da viagem</span></div>
-    </div></section>
+    </div>
+    <p class="muted" style="margin:10px 0 0"><i class="ti ti-calendar-check"></i> ${projecaoTxt(k)}</p></section>
   <section class="card"><h2><i class="ti ti-wallet"></i>Orçamento</h2>
     ${estouro ? `<div class="alerta" style="margin-bottom:10px"><i class="ti ti-alert-triangle"></i>O orçamento passou do teto de ${brl(k.teto)}.</div>` : ""}
     <div class="grid2"><div class="stat"><b>${brl(k.alvo)}</b><span>Total-alvo</span></div><div class="stat"><b>${brl(k.gasto)}</b><span>Já gasto</span></div></div>
@@ -669,22 +682,25 @@ function telaResumo() {
 function telaPoupanca() {
   const k = calc(); let acum = k.presentes;
   return `
-  <section class="card"><h2><i class="ti ti-gift"></i>Presentes de casamento</h2>
-    <label class="campo">Valor recebido em dinheiro<div class="din"><input class="in" inputmode="decimal" data-b="config|geral|presentes" data-t="money" value="${num2(k.presentes)}" placeholder="0,00"></div></label>
-    <div class="grid2" style="margin-top:12px"><div class="stat"><b>${brl(k.meta)}</b><span>Meta por mês</span></div><div class="stat"><b>${brl(k.guardado)}</b><span>Total guardado</span></div></div>
-    <p class="muted" style="margin:8px 0 0">Meta mensal = (${brl(k.teto)} menos presentes) ÷ 8</p></section>
-  <section class="card"><h2><i class="ti ti-calendar-dollar"></i>Depósitos mensais</h2>
-    ${k.meses.map(m => { acum += Number(m.guardado) || 0; const [cl, ic, tx] = statusMes(m, k.meta); return `
-      <div class="linha" style="flex-wrap:wrap"><div style="width:84px"><b style="font-family:Outfit;font-size:18px">${mesLabel(m.mes)}</b><div class="muted">meta ${brl(k.meta)}</div></div>
-      <div class="din cresce" style="min-width:130px"><input class="in" inputmode="decimal" aria-label="Guardado em ${mesLabel(m.mes)}" data-b="meses|${m.id}|guardado" data-t="money" value="${num2(m.guardado)}" placeholder="0,00"></div>
-      <div style="text-align:right;min-width:110px"><span class="pill ${cl}"><i class="ti ${ic}"></i>${tx}</span><div class="muted">acum. ${brl(acum)}</div></div></div>`; }).join("")}
+  <section class="card"><h2><i class="ti ti-target"></i>Meta da poupança</h2>
+    <div class="grid2"><div class="stat"><b>${brl(k.meta)}</b><span>Meta por mês</span><span style="display:block">${k.restantes} aporte${k.restantes === 1 ? "" : "s"} a fazer</span></div><div class="stat"><b>${brl(k.guardado)}</b><span>Total guardado</span></div></div>
+    <p class="muted" style="margin:8px 0 0">Meta mensal = (${brl(k.teto)} menos presentes menos o já guardado) ÷ meses ainda sem valor.</p>
+    <p style="margin:8px 0 0;font-weight:700"><i class="ti ti-calendar-check"></i> ${projecaoTxt(k)}</p></section>
+  <section class="card"><h2><i class="ti ti-calendar-dollar"></i>Aportes</h2>
+    <div class="linha" style="flex-wrap:wrap"><div style="width:78px"><b style="font-family:Outfit;font-size:16px">jul/2027</b><div class="muted">casamento</div></div>
+      <label class="campo cresce" style="min-width:104px">Presentes de casamento<div class="din"><input class="in" style="font-weight:400" inputmode="decimal" aria-label="Presentes de casamento em dinheiro" data-b="config|geral|presentes" data-t="money" value="${num2(k.presentes)}" placeholder="0,00"></div><span style="font-weight:400">acum. ${brl(acum)}</span></label>
+      <span class="pill p-neu"><i class="ti ti-gift"></i>Presentes</span></div>
+    ${k.meses.map(m => { acum += Number(m.guardado) || 0; const [cl, ic, tx] = statusMes(m, k.meta); const tem = Number(m.guardado) > 0; return `
+      <div class="linha" style="flex-wrap:wrap"><div style="width:78px"><b style="font-family:Outfit;font-size:16px">${mesLabel(m.mes)}</b><div class="muted" style="font-size:12px;line-height:1.3">${tem ? "guardado" : "meta<br>" + brl(k.meta)}</div></div>
+      <div class="cresce" style="min-width:104px"><div class="din"><input class="in" inputmode="decimal" aria-label="Guardado em ${mesLabel(m.mes)}" data-b="meses|${m.id}|guardado" data-t="money" value="${num2(m.guardado)}" placeholder="0,00"></div><div class="muted" style="font-size:13px">acum. ${brl(acum)}</div></div>
+      <span class="pill ${cl}"><i class="ti ${ic}"></i>${tx}</span></div>`; }).join("")}
   </section>
   <section class="card"><h2><i class="ti ti-coin"></i>Depósitos extras</h2>
     ${lista("depositos").sort((a, b) => (a.data || "").localeCompare(b.data || "")).map(d => `
-      <div class="linha" style="flex-wrap:wrap"><input class="in" type="date" style="width:150px" aria-label="Data" data-b="depositos|${d.id}|data" value="${esc(d.data)}">
+      <div class="linha" style="flex-wrap:wrap"><input class="in" type="date" min="2027-08-01" max="2028-03-31" style="width:150px" aria-label="Data" data-b="depositos|${d.id}|data" value="${esc(d.data)}">
       <input class="in cresce" style="min-width:140px" aria-label="Descrição" data-b="depositos|${d.id}|descricao" value="${esc(d.descricao)}" placeholder="Descrição">
       <div class="din" style="width:140px"><input class="in" inputmode="decimal" aria-label="Valor" data-b="depositos|${d.id}|valor" data-t="money" value="${num2(d.valor)}"></div>
-      <button class="ic" data-act="del" data-col="depositos" data-id="${d.id}" aria-label="Excluir depósito"><i class="ti ti-trash"></i></button></div>`).join("") || `<p class="muted">Nenhum depósito extra ainda.</p>`}
+      <button class="ic" data-act="del" data-col="depositos" data-id="${d.id}" aria-label="Excluir depósito"><i class="ti ti-trash"></i></button></div>`).join("") || `<p class="muted">Nenhum depósito extra ainda. Os aportes começam em agosto de 2027.</p>`}
     <button class="btn sec" data-act="add-deposito" style="margin-top:10px"><i class="ti ti-plus"></i>Adicionar depósito extra</button>
     <p class="muted" style="margin:10px 0 0">Total extra: ${brl(k.extras)}</p></section>`;
 }
@@ -699,7 +715,7 @@ function telaOrcamento() {
   ${k.itens.map(it => { const g = k.gastoItem(it.id), dif = (Number(it.alvo) || 0) - g, aberto = S.ui.abertos[it.id], pc = it.alvo ? Math.min(100, g / it.alvo * 100) : 0;
     const ls = k.lanc.filter(l => l.item === it.id).sort((a, b) => (a.data || "").localeCompare(b.data || ""));
     return `<section class="card">
-    <div style="display:flex;gap:8px;align-items:flex-start"><input class="in cresce" style="font-weight:700" aria-label="Nome do item" data-b="orcamento|${it.id}|nome" value="${esc(it.nome)}">
+    <div style="display:flex;gap:8px;align-items:flex-start"><textarea class="in cresce titulo" rows="1" style="font-weight:700" aria-label="Nome do item" data-b="orcamento|${it.id}|nome">${esc(it.nome)}</textarea>
     <button class="ic" data-act="del-item" data-id="${it.id}" aria-label="Excluir item"><i class="ti ti-trash"></i></button></div>
     <div class="grid2" style="margin-top:10px"><label class="campo">Valor-alvo<div class="din"><input class="in" inputmode="decimal" data-b="orcamento|${it.id}|alvo" data-t="money" value="${num2(it.alvo)}"></div></label>
     <div class="stat"><b>${brl(g)}</b><span>Gasto real</span></div></div>
@@ -725,7 +741,7 @@ function telaCronograma() {
   <section class="card">
   ${ts.map(t => { const n = diasAte(t.data); const st = t.feito ? ["p-ok", "Feita"] : n < 0 ? ["p-bad", "Atrasada"] : [n <= 30 ? "p-warn" : "p-neu", faltaTxt(n)];
     return `<div class="linha" style="align-items:flex-start"><input type="checkbox" class="chk" style="margin-top:10px" aria-label="Marcar como feita" data-b="tarefas|${t.id}|feito" data-t="bool" ${t.feito ? "checked" : ""}>
-    <div class="cresce" style="display:grid;gap:6px"><input class="in ${t.feito ? "feito" : ""}" aria-label="Tarefa" data-b="tarefas|${t.id}|titulo" value="${esc(t.titulo)}">
+    <div class="cresce" style="display:grid;gap:6px"><textarea class="in titulo ${t.feito ? "feito" : ""}" rows="1" aria-label="Tarefa" data-b="tarefas|${t.id}|titulo">${esc(t.titulo)}</textarea>
     <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="in" type="date" style="width:160px" aria-label="Data" data-b="tarefas|${t.id}|data" value="${esc(t.data)}">${t.periodo ? `<span class="muted">${esc(t.periodo)}</span>` : ""}<span class="pill ${st[0]}">${st[1]}</span></div>
     ${t.obs ? `<p class="muted" style="margin:0"><i class="ti ti-info-circle"></i> ${esc(t.obs)}</p>` : ""}</div>
     <button class="ic" data-act="del" data-col="tarefas" data-id="${t.id}" aria-label="Excluir tarefa"><i class="ti ti-trash"></i></button></div>`; }).join("")}
@@ -744,7 +760,7 @@ function telaRoteiro() {
   <div class="dias" id="dias">${dias.map(x => { const id = x.id; const dd = dataLocal(x.data); return `<button style="--cor:${CIDADES[x.cidade].c1}" data-dia="${id}" aria-pressed="${id === did}"><b>Dia ${x.n}</b><span>${SEMANA[dd.getDay()]} ${String(dd.getDate()).padStart(2, "0")}/03</span></button>`; }).join("")}</div>
   <section class="card">
     <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><span class="pill" style="background:${CIDADES[d.cidade].c1};color:#fff"><i class="ti ti-map-pin"></i>${CIDADES[d.cidade].nome}</span><span class="muted">${SEMANA[dt.getDay()]}, ${dt.toLocaleDateString("pt-BR")}</span></div>
-    <label class="campo">Título do dia<input class="in" style="font-weight:700;font-size:18px" data-b="dias|${did}|titulo" value="${esc(d.titulo)}"></label>
+    <label class="campo">Título do dia<textarea class="in titulo" rows="1" style="font-weight:700;font-size:18px" data-b="dias|${did}|titulo">${esc(d.titulo)}</textarea></label>
     <label class="campo" style="margin-top:10px"><span><i class="ti ${icTransp}"></i> Transporte do dia</span><input class="in" data-b="dias|${did}|transporte" value="${esc(d.transporte)}" placeholder="Sem deslocamento"></label>
     ${d.aviso ? `<div class="alerta" style="margin-top:12px;color:var(--warn);background:color-mix(in srgb,var(--warn) 12%,var(--card))"><i class="ti ti-luggage"></i><span>${esc(d.aviso)}</span></div>` : ""}
     ${d.cidade === "foz" || (d.n === 2 && d.rota) ? `<label class="campo" style="margin-top:10px"><span><i class="ti ti-map-route"></i> Rota</span><textarea class="in" data-b="dias|${did}|rota">${esc(d.rota || "")}</textarea></label>` : ""}
@@ -929,10 +945,15 @@ function render() {
   $("#tela").innerHTML = TELAS[S.ui.aba]();
   if (chave) { const el = document.querySelector(`[data-b="${CSS.escape(chave)}"]`); if (el) { el.focus({ preventScroll: true }); try { sel && el.setSelectionRange(...sel); } catch {} } }
   if (S.ui.aba === "roteiro") document.querySelector('#dias [aria-pressed="true"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+  document.querySelectorAll("textarea.titulo").forEach(ajustarAltura);
+  const abaAtiva = document.querySelector('nav.abas [aria-current="page"]'); if (abaAtiva) { const nav = $("#abas"); nav.scrollLeft = abaAtiva.offsetLeft - (nav.clientWidth - abaAtiva.offsetWidth) / 2; }
   tick();
 }
 let tRender = null;
 const renderDepois = () => { clearTimeout(tRender); tRender = setTimeout(render, 0); };
+function ajustarAltura(el) { el.style.height = "auto"; el.style.height = Math.min(el.scrollHeight + 2, parseFloat(getComputedStyle(el).maxHeight) || 999) + "px"; }
+document.addEventListener("input", e => { if (e.target.matches("textarea.titulo")) ajustarAltura(e.target); });
+document.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("textarea.titulo")) { e.preventDefault(); e.target.blur(); } });
 function tick() {
   const el = $("#cd-d"); if (!el) return;
   let s = Math.max(0, Math.floor((INICIO - new Date()) / 1000));
@@ -1003,7 +1024,7 @@ const ACOES = {
   "del-anexo": b => { const r = S.itens.reservas[b.dataset.id]; const a = r.anexos[Number(b.dataset.i)]; confirmar("Excluir comprovante", `Excluir "${a.nome}"?`, "Excluir", () => { api("anexo_excluir", { path: a.path }).catch(() => {}); r.anexos = r.anexos.filter(x => x !== a); salvarItem("reservas", b.dataset.id, r); render(); }); },
   "ir-reservas": () => irAba("reservas"),
   "del": b => { excluirItem(b.dataset.col, b.dataset.id); render(); },
-  "add-deposito": () => { salvarItem("depositos", novoId(), { data: isoLocal(new Date()), descricao: "", valor: 0 }); render(); },
+  "add-deposito": () => { const hj = isoLocal(new Date()); const data = hj < "2027-08-01" ? "2027-08-01" : hj > "2028-03-31" ? "2028-03-31" : hj; salvarItem("depositos", novoId(), { data, descricao: "", valor: 0 }); render(); },
   "add-lanc": b => { salvarItem("lancamentos", novoId(), { item: b.dataset.id, data: isoLocal(new Date()), descricao: "", valor: 0 }); S.ui.abertos[b.dataset.id] = true; render(); },
   "add-item": () => { const id = novoId(); salvarItem("orcamento", id, { nome: "Novo item", alvo: 0, ordem: lista("orcamento").length }); render(); setTimeout(() => document.querySelector(`[data-b="orcamento|${id}|nome"]`)?.select(), 50); },
   "del-item": b => { const it = S.itens.orcamento[b.dataset.id]; confirmar("Excluir item", `Excluir "${it?.nome}" e todos os lançamentos dele?`, "Excluir", () => { lista("lancamentos").filter(l => l.item === b.dataset.id).forEach(l => excluirItem("lancamentos", l.id)); excluirItem("orcamento", b.dataset.id); render(); }); },
@@ -1082,7 +1103,7 @@ function tabelasExport() {
   const k = calc(); let acum = k.presentes;
   const T = {};
   T["Resumo"] = [["Item", "Valor"], ["Teto", k.teto], ["Presentes de casamento", k.presentes], ["Meta mensal", k.meta], ["Total guardado", k.guardado], ["Falta guardar", k.falta], ["Total-alvo do orçamento", k.alvo], ["Total gasto", k.gasto], ["Aeroporto de saída", cfg().aeroporto || "Não definido"]];
-  T["Poupança"] = [["Mês", "Meta", "Guardado", "Acumulado", "Situação"], ...k.meses.map(m => { acum += Number(m.guardado) || 0; return [mesLabel(m.mes), k.meta, Number(m.guardado) || 0, acum, statusMes(m, k.meta)[2]]; }),
+  T["Poupança"] = [["Mês", "Meta", "Guardado", "Acumulado", "Situação"], ["jul/2027 (presentes)", "", k.presentes, k.presentes, "Presentes"], ...k.meses.map(m => { acum += Number(m.guardado) || 0; return [mesLabel(m.mes), k.meta, Number(m.guardado) || 0, acum, statusMes(m, k.meta)[2]]; }),
     ...lista("depositos").map(d => ["Extra " + dBR(d.data) + " " + (d.descricao || ""), "", Number(d.valor) || 0, "", ""])];
   T["Orçamento"] = [["Item", "Valor-alvo", "Gasto real", "Diferença"], ...k.itens.map(i => [i.nome, Number(i.alvo) || 0, k.gastoItem(i.id), (Number(i.alvo) || 0) - k.gastoItem(i.id)]), ["Total", k.alvo, k.gasto, k.alvo - k.gasto]];
   T["Lançamentos"] = [["Data", "Item", "Descrição", "Valor"], ...k.lanc.sort((a, b) => (a.data || "").localeCompare(b.data || "")).map(l => [dBR(l.data), S.itens.orcamento[l.item]?.nome || "", l.descricao || "", Number(l.valor) || 0])];

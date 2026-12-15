@@ -1,7 +1,7 @@
 # Documentação Técnica e Manual do Usuário
 
 Sistema: Viagem em Família 2028 (app de planejamento da viagem ao Uruguai e a Buenos Aires)
-Versão atual: 2.2
+Versão atual: 2.3
 Desenvolvido por: Raphaella Cangane
 Diretório: viagem-familia-2028/ (publicado em https://raphacangane01-ai.github.io/paulo-e-rapha/viagem-2028/, pasta viagem-2028 do repositório paulo-e-rapha)
 
@@ -35,6 +35,7 @@ Etapas principais:
 
 | Versão / Data | O que mudou |
 | --- | --- |
+| 2.3 / 15/12/2026 | Poupança: linha de presentes de casamento em jul/2027, aportes de ago/2027 a mar/2028, meta mensal = (teto − presentes − já guardado) ÷ meses sem valor, projeção de conclusão em mar/2028 e depósito extra sem datas antes de ago/2027. Celular: barra de abas com rolagem suave, rótulo Meta por mês, títulos com até 2 linhas, filtros com respiro e esfumado na borda |
 | 2.2 / 15/12/2026 | Alimentação ajustada para 22 dias (R$ 3.520; total-alvo R$ 15.114, folga de R$ 886); versão exibida no rodapé; aviso "Saiu uma versão nova do app" com botão para atualizar; atualização automática 6 |
 | 2.1 / 15/12/2026 | Recomendação encaixada no roteiro some do Encaixar favorita e da lista principal de Dicas, aparece no filtro No roteiro com o dia e o momento, e volta ao ser tirada do dia |
 | 2.0 / 15/12/2026 | Rota pela fronteira: 22 dias (06 a 27/03), estrada Caçador a Foz, voos Puerto Iguazú a Buenos Aires e Buenos Aires a Montevidéu, volta por Puerto Iguazú e Ciudad del Este; tema visual de Foz; teto de R$ 16.000; novo orçamento (total-alvo R$ 14.794); tarefas e reservas da fronteira; avisos de malas e da cota do Paraguai nos cartões dos dias 2 e 21; atualização automática 5 |
@@ -115,10 +116,12 @@ Cálculos:
 | Valor | Regra |
 | --- | --- |
 | Teto | R$ 16.000 (editável no Resumo) |
-| Meta mensal | (teto menos presentes) dividido por 8 |
+| Meta mensal | (teto menos presentes menos o já guardado nos aportes e depósitos extras) dividido pelos meses ainda sem valor lançado, de ago/2027 a mar/2028 |
+| Projeção | Guardando a meta em cada mês sem valor, a poupança fecha em março de 2028; se os 8 meses já tiverem valor e ainda faltar dinheiro, o app pede um depósito extra |
+| Depósito extra | Data entre 01/08/2027 e 31/03/2028 |
 | Total guardado | presentes + soma dos 8 meses + depósitos extras |
 | Falta guardar | teto menos total guardado (mínimo zero) |
-| Situação do mês | Cumprido se o guardado alcança a meta; Atrasado se o mês acabou abaixo da meta; Este mês; A vir |
+| Situação do mês | Guardado (mês com valor), Atrasado (mês encerrado sem valor), Este mês, A vir |
 | Gasto real do item | soma dos lançamentos daquele item |
 | Alerta do teto | aparece quando o total-alvo ou o total gasto passa do teto |
 | Contagem regressiva | até 06/03/2028 00:00 (horário do aparelho), em dias, horas, minutos e segundos |
