@@ -185,7 +185,7 @@ const ETAPAS = [
 function padroes() {
   const L = [];
   const add = (colecao, id, dados) => L.push({ colecao, id, dados });
-  add("config", "geral", { presentes: 0, teto: 15000, aeroporto: "", versao: 2 });
+  add("config", "geral", { presentes: 0, teto: 15000, aeroporto: "", versao: 3 });
   ["2027-08", "2027-09", "2027-10", "2027-11", "2027-12", "2028-01", "2028-02", "2028-03"]
     .forEach(m => add("meses", m, { mes: m, guardado: 0 }));
   [["passagens", "Passagens", 4800], ["airbnb", "Airbnb no Uruguai", 1600], ["ferry", "Ferry", 600],
@@ -216,17 +216,17 @@ function padroes() {
     ["pde", "Casapueblo", "Ônibus local ou táxi até a Casapueblo", { tarde: "Museu da Casapueblo", noite: "Cerimônia do Sol no pôr do sol" }],
     ["col", "Colonia del Sacramento", "Ônibus de Punta del Este a Colonia", { manha: "Ônibus para Colonia", tarde: "Bairro histórico e farol", noite: "Pôr do sol no rio" }],
     ["bsas", "Chegada em Buenos Aires", "Ferry só de ida Colonia a Buenos Aires", { manha: "Ferry para Buenos Aires", tarde: "Chegada na casa da tia e descanso" }],
-    ["bsas", "Centro e La Boca", "Metrô, ônibus ou táxi", { manha: "Plaza de Mayo, Casa Rosada e Obelisco", tarde: "La Boca: Caminito e estádio do Boca (La Bombonera)" }],
+    ["bsas", "Centro e La Boca", "Metrô, ônibus ou táxi", { manha: "Plaza de Mayo e Galerías Pacífico", almoco: "Almoço no Centro", tarde: "La Boca: Caminito e estádio do Boca (La Bombonera)" }],
     ["bsas", "Temaikèn", "Trem ou excursão até Escobar", { manha: "Temaikèn (Escobar)", tarde: "Temaikèn (Escobar)" }],
-    ["bsas", "Palermo e Costanera Norte", "Ônibus ou táxi", { manha: "Jardim Japonês e Planetário (área externa)", tarde: "Tierra Santa (Costanera Norte)" }],
+    ["bsas", "Belgrano e Costanera Norte", "Ônibus ou táxi", { manha: "Barrio Chino (Belgrano)", almoco: "Almoço no Barrio Chino", tarde: "Tierra Santa (Costanera Norte)" }],
     ["bsas", "Tigre: Parque de la Costa", "Trem até Tigre", { manha: "Parque de la Costa", tarde: "Parque de la Costa e Puerto de Frutos" }],
-    ["bsas", "San Telmo e Puerto Madero", "Metrô ou ônibus", { manha: "Feira de San Telmo", tarde: "Puerto Madero e Reserva Ecológica Costanera Sur" }],
-    ["bsas", "Dia livre de descanso", "", {}],
+    ["bsas", "San Telmo e Puerto Madero", "Metrô ou ônibus", { manha: "Feira de San Telmo e Mercado de San Telmo", almoco: "Almoço no Mercado de San Telmo", tarde: "Puerto Madero e Reserva Ecológica Costanera Sur", cafe: "Café no Salón 1923 (Palacio Barolo), às 17h" }],
+    ["bsas", "Recoleta", "Metrô ou ônibus", { manha: "Cemitério da Recoleta e Floralis Genérica", almoco: "Empanadas no El Sanjuanino", tarde: "El Ateneo Grand Splendid e Calle Arroyo" }],
     ["bsas", "República de los Niños e Museu de La Plata", "Trem ou excursão até La Plata", { manha: "República de los Niños", tarde: "Museu de La Plata" }],
-    ["bsas", "Palermo e Recoleta", "Metrô ou ônibus", { manha: "Ecoparque e Plaza Inmigrantes de Armenia", almoco: "Empanadas no El Sanjuanino", tarde: "Museo Participativo Prohibido No Tocar" }],
-    ["bsas", "Noite romântica com tango", "Táxi ou aplicativo à noite", { noite: "Jantar e show de tango (criança com a tia)" }],
-    ["bsas", "Dia livre e noite de milonga", "Táxi ou aplicativo à noite", { noite: "Milonga para dançar, só o casal (criança com a tia)" }],
-    ["bsas", "Dia livre e malas", "", { tarde: "Arrumar as malas" }],
+    ["bsas", "Campanópolis", "Excursão, táxi ou aplicativo até González Catán", { manha: "Saída para Campanópolis", tarde: "Campanópolis (visitas das 13h às 17h; conferir)" }],
+    ["bsas", "Palermo e noite de tango", "Metrô, ônibus e táxi à noite", { manha: "Jardim Japonês", almoco: "Almoço em Palermo", tarde: "Ecoparque, Planetário (área externa) e Plaza Inmigrantes de Armenia", noite: "Show de tango no Michelangelo, San Telmo, às 21h30 (criança com a tia)" }],
+    ["bsas", "Almagro e noite de milonga", "Metrô ou ônibus, táxi à noite", { manha: "Basílica María Auxiliadora (Almagro)", tarde: "Museo Participativo Prohibido No Tocar (Recoleta)", noite: "Milonga para dançar, só o casal (criança com a tia)" }],
+    ["bsas", "Casa Rosada e malas", "Metrô ou ônibus", { manha: "Visita guiada à Casa Rosada (inscrição prévia)", tarde: "Tarde livre e arrumar as malas" }],
     ["bsas", "Volta para casa", "Avião de volta e carro até Caçador", { manha: "Voo de volta", tarde: "Carro do aeroporto até Caçador" }],
   ];
   D.forEach(([cidade, titulo, transporte, m], i) => {
@@ -244,12 +244,15 @@ function padroes() {
    ["bus-pde", "transporte", "Ônibus Montevidéu a Punta del Este", "2028-03-10", "", "transporte", "pde"],
    ["bus-col", "transporte", "Ônibus Punta del Este a Colonia", "2028-03-13", "", "transporte", "col"],
    ["ferry", "transporte", "Ferry Colonia a Buenos Aires (só ida)", "2028-03-14", "", "ferry", "bsas"],
+   ["casarosada", "passeio", "Visita guiada à Casa Rosada", "2028-03-25", "", "", "bsas", "Gratuita, com inscrição prévia no site oficial; conferir se as visitas estão abertas."],
    ["voo-volta", "transporte", "Voo de volta de Buenos Aires", "2028-03-26", "", "passagens", "bsas"],
    ["boca", "passeio", "Visita ao estádio do Boca (La Bombonera)", "2028-03-15", "", "passeios", "bsas", "Conferir se não há jogo no dia."],
    ["temaiken", "passeio", "Ingressos do Temaikèn", "2028-03-16", "", "passeios", "bsas"],
    ["tierra", "passeio", "Ingressos do Tierra Santa", "2028-03-17", "", "passeios", "bsas", "Abre de sexta a domingo."],
    ["costa", "passeio", "Passaporte do Parque de la Costa", "2028-03-18", "", "passeios", "bsas", "Fora do verão abre só sábado e domingo; conferir."],
-   ["tango", "passeio", "Jantar e show de tango", "2028-03-23", "", "passeios", "bsas", "Criança fica com a tia."],
+   ["salon1923", "passeio", "Café no Salón 1923 (Palacio Barolo)", "2028-03-19", "", "passeios", "bsas", "Abre às 17h de sexta a domingo; reservar antes."],
+   ["campanopolis", "passeio", "Visita a Campanópolis", "2028-03-22", "", "passeios", "bsas", "Fica em González Catán; conferir dias e horários de visita."],
+   ["tango", "passeio", "Show de tango no Michelangelo", "2028-03-23", "", "passeios", "bsas", "Balcarce 433, San Telmo. Show às 21h30. Criança fica com a tia."],
    ["milonga", "passeio", "Noite de milonga (só o casal)", "2028-03-24", "", "passeios", "bsas", "Criança fica com a tia."],
   ].forEach(([id, tipo, titulo, inicio, fim, item, cidade, obs], i) => add("reservas", id, {
     tipo, titulo, cidade, inicio, fim, hora: "", local: "", codigo: "", link: "", contato: "", valor: 0, item, status: "a_reservar", obs: obs || "", anexos: [], ordem: i }));
@@ -397,10 +400,17 @@ async function carregar(silencioso) {
     r.itens.forEach(x => { if (novo[x.colecao]) novo[x.colecao][x.id] = x.dados; });
     for (const p of Object.values(pend)) { if (p.acao === "salvar") novo[p.colecao][p.id] = p.dados; else delete novo[p.colecao][p.id]; }
     S.itens = novo; S.recs = r.recomendacoes || []; S.envios = r.envios || [];
-    // Atualização 2 (14/12/2026): roteiro agrupado por região e aba Reservas
-    if (S.itens.config.geral && !(S.itens.config.geral.versao >= 2)) {
-      padroes().filter(x => x.colecao === "dias" || (x.colecao === "reservas" && !S.itens.reservas[x.id])).forEach(x => salvarItem(x.colecao, x.id, x.dados));
-      salvarItem("config", "geral", { ...S.itens.config.geral, versao: 2 });
+    // Atualizações 2 e 3 (14/12/2026): roteiro agrupado por região, aba Reservas e novos passeios
+    if (S.itens.config.geral && !(S.itens.config.geral.versao >= 3)) {
+      padroes().forEach(x => {
+        if (x.colecao === "dias") salvarItem("dias", x.id, x.dados);
+        else if (x.colecao === "reservas") {
+          const atual = S.itens.reservas[x.id];
+          if (!atual) salvarItem("reservas", x.id, x.dados);
+          else if (x.id === "tango" && atual.status === "a_reservar") salvarItem("reservas", x.id, { ...atual, titulo: x.dados.titulo, obs: x.dados.obs });
+        }
+      });
+      salvarItem("config", "geral", { ...S.itens.config.geral, versao: 3 });
     }
     S.carregado = true; S.ultimoLoad = Date.now();
     if (S.ui.aba === "recs") { const nv = S.recs.filter(x => x.novo); if (nv.length) { nv.forEach(x => { S.novosSessao.add(x.id); x.novo = false; }); api("rec_vistas").catch(() => {}); } }
