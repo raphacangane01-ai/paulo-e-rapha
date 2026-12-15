@@ -87,12 +87,12 @@ textarea.in{min-height:90px;resize:vertical}
 
 <style>
 .rodape{text-align:center;color:var(--muted);font-size:13px;padding:18px 12px 26px}
-nav.abas{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
-nav.abas button{border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0;min-height:52px;cursor:pointer;position:relative;border-radius:12px}
-nav.abas i{font-size:23px}
+nav.abas{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));padding:6px 2px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.abas button{border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:10px;letter-spacing:-.01em;font-weight:700;color:var(--muted);padding:6px 0;min-height:52px;cursor:pointer;position:relative;border-radius:12px}
+nav.abas i{font-size:22px}
 nav.abas button[aria-current=page]{color:var(--c1);background:var(--soft)}
 nav.abas .bolha{position:absolute;top:2px;right:calc(50% - 22px);background:var(--c2);color:#1b1b1b;font-size:10px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
-@media(min-width:700px){nav.abas{left:50%;transform:translateX(-50%);bottom:12px;max-width:640px;border-radius:22px;border:1px solid var(--line);box-shadow:0 10px 30px -12px rgba(0,0,0,.3)}nav.abas button{font-size:12px}}
+@media(min-width:700px){nav.abas{left:50%;transform:translateX(-50%);bottom:12px;max-width:720px;border-radius:22px;border:1px solid var(--line);box-shadow:0 10px 30px -12px rgba(0,0,0,.3)}nav.abas button{font-size:12px}}
 .modal-fundo{position:fixed;inset:0;background:rgba(10,15,20,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
 .modal{background:var(--card);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}
 @media(min-width:700px){.modal-fundo{align-items:center}.modal{border-radius:24px}}
@@ -168,8 +168,12 @@ const MOMENTOS = [
 const ABAS = [
   { k: "resumo", n: "Resumo", i: "ti-home" }, { k: "poupanca", n: "Poupança", i: "ti-pig-money" },
   { k: "orcamento", n: "Orçamento", i: "ti-wallet" }, { k: "cronograma", n: "Cronograma", i: "ti-calendar-event" },
-  { k: "roteiro", n: "Roteiro", i: "ti-route" }, { k: "recs", n: "Dicas", i: "ti-star" },
+  { k: "roteiro", n: "Roteiro", i: "ti-route" }, { k: "reservas", n: "Reservas", i: "ti-ticket" }, { k: "recs", n: "Dicas", i: "ti-star" },
 ];
+const TIPOS_RES = {
+  hospedagem: { n: "Hospedagem", i: "ti-bed" }, transporte: { n: "Transporte", i: "ti-plane" }, passeio: { n: "Passeio", i: "ti-ticket" },
+};
+const STATUS_RES = { a_reservar: ["p-warn", "A reservar"], reservado: ["p-neu", "Reservado"], pago: ["p-ok", "Pago"] };
 const INICIO = new Date(2028, 2, 7, 0, 0, 0);
 const ETAPAS = [
   { t: "Chegada em Montevidéu", d: "2028-03-07", c: "mvd" }, { t: "Chegada em Punta del Este", d: "2028-03-10", c: "pde" },
@@ -181,7 +185,7 @@ const ETAPAS = [
 function padroes() {
   const L = [];
   const add = (colecao, id, dados) => L.push({ colecao, id, dados });
-  add("config", "geral", { presentes: 0, teto: 15000, aeroporto: "" });
+  add("config", "geral", { presentes: 0, teto: 15000, aeroporto: "", versao: 2 });
   ["2027-08", "2027-09", "2027-10", "2027-11", "2027-12", "2028-01", "2028-02", "2028-03"]
     .forEach(m => add("meses", m, { mes: m, guardado: 0 }));
   [["passagens", "Passagens", 4800], ["airbnb", "Airbnb no Uruguai", 1600], ["ferry", "Ferry", 600],
@@ -205,23 +209,23 @@ function padroes() {
     .forEach(([id, titulo, data, periodo]) => add("tarefas", id, { titulo, data, periodo, feito: false }));
   const D = [
     ["mvd", "Chegada em Montevidéu", "Carro próprio até o aeroporto (estacionamento privado) e avião até Montevidéu", { manha: "Saída de Caçador de carro até o aeroporto", tarde: "Voo para Montevidéu", noite: "Check-in no Airbnb e descanso" }],
-    ["mvd", "Ciudad Vieja e Mercado del Puerto", "A pé e ônibus urbano", { manha: "Ciudad Vieja: Plaza Independencia e Peatonal Sarandí", almoco: "Mercado del Puerto", tarde: "Teatro Solís e Rambla Sur" }],
-    ["mvd", "Rambla e letreiro", "Ônibus urbano ou táxi", { manha: "Passeio pela rambla", tarde: "Letreiro de Montevidéu na Playa Pocitos" }],
+    ["mvd", "Ciudad Vieja", "A pé", { manha: "Plaza Independencia e Peatonal Sarandí", almoco: "Mercado del Puerto", tarde: "Teatro Solís e Rambla Sur" }],
+    ["mvd", "Costa sul: Parque Rodó e Pocitos", "Ônibus urbano ou táxi", { manha: "Museo del Fútbol no Estádio Centenário", tarde: "Parque Rodó e rambla até o letreiro em Pocitos" }],
     ["pde", "Chegada em Punta del Este", "Ônibus de Montevidéu a Punta del Este", { manha: "Ônibus para Punta del Este", tarde: "Playa Mansa" }],
     ["pde", "Playa Brava e península", "A pé e ônibus local", { manha: "A mão na areia na Playa Brava", tarde: "Península: porto e farol" }],
     ["pde", "Casapueblo", "Ônibus local ou táxi até a Casapueblo", { tarde: "Museu da Casapueblo", noite: "Cerimônia do Sol no pôr do sol" }],
     ["col", "Colonia del Sacramento", "Ônibus de Punta del Este a Colonia", { manha: "Ônibus para Colonia", tarde: "Bairro histórico e farol", noite: "Pôr do sol no rio" }],
     ["bsas", "Chegada em Buenos Aires", "Ferry só de ida Colonia a Buenos Aires", { manha: "Ferry para Buenos Aires", tarde: "Chegada na casa da tia e descanso" }],
-    ["bsas", "City tour", "Metrô, ônibus ou excursão", { manha: "Plaza de Mayo, Casa Rosada e Obelisco", tarde: "La Boca e Caminito" }],
+    ["bsas", "Centro e La Boca", "Metrô, ônibus ou táxi", { manha: "Plaza de Mayo, Casa Rosada e Obelisco", tarde: "La Boca: Caminito e estádio do Boca (La Bombonera)" }],
     ["bsas", "Temaikèn", "Trem ou excursão até Escobar", { manha: "Temaikèn (Escobar)", tarde: "Temaikèn (Escobar)" }],
-    ["bsas", "Dia livre de descanso", "", {}],
-    ["bsas", "Ecoparque e Jardim Japonês", "Metrô e ônibus", { manha: "Ecoparque", tarde: "Jardim Japonês" }],
-    ["bsas", "Feira de San Telmo", "Metrô ou ônibus", { manha: "Feira de San Telmo" }],
+    ["bsas", "Palermo e Costanera Norte", "Ônibus ou táxi", { manha: "Jardim Japonês e Planetário (área externa)", tarde: "Tierra Santa (Costanera Norte)" }],
+    ["bsas", "Tigre: Parque de la Costa", "Trem até Tigre", { manha: "Parque de la Costa", tarde: "Parque de la Costa e Puerto de Frutos" }],
+    ["bsas", "San Telmo e Puerto Madero", "Metrô ou ônibus", { manha: "Feira de San Telmo", tarde: "Puerto Madero e Reserva Ecológica Costanera Sur" }],
     ["bsas", "Dia livre de descanso", "", {}],
     ["bsas", "República de los Niños e Museu de La Plata", "Trem ou excursão até La Plata", { manha: "República de los Niños", tarde: "Museu de La Plata" }],
-    ["bsas", "Dia livre de descanso", "", {}],
+    ["bsas", "Palermo e Recoleta", "Metrô ou ônibus", { manha: "Ecoparque e Plaza Inmigrantes de Armenia", almoco: "Empanadas no El Sanjuanino", tarde: "Museo Participativo Prohibido No Tocar" }],
     ["bsas", "Noite romântica com tango", "Táxi ou aplicativo à noite", { noite: "Jantar e show de tango (criança com a tia)" }],
-    ["bsas", "Dia livre de descanso", "", {}],
+    ["bsas", "Dia livre e noite de milonga", "Táxi ou aplicativo à noite", { noite: "Milonga para dançar, só o casal (criança com a tia)" }],
     ["bsas", "Dia livre e malas", "", { tarde: "Arrumar as malas" }],
     ["bsas", "Volta para casa", "Avião de volta e carro até Caçador", { manha: "Voo de volta", tarde: "Carro do aeroporto até Caçador" }],
   ];
@@ -231,6 +235,24 @@ function padroes() {
     MOMENTOS.forEach(x => momentos[x.k] = { texto: m[x.k] || "", feito: false, rec: null });
     add("dias", String(i + 1).padStart(2, "0"), { n: i + 1, data, cidade, titulo, transporte, momentos });
   });
+  [["hosp-mvd", "hospedagem", "Airbnb em Montevidéu", "2028-03-07", "2028-03-10", "airbnb", "mvd"],
+   ["hosp-pde", "hospedagem", "Airbnb em Punta del Este", "2028-03-10", "2028-03-13", "airbnb", "pde"],
+   ["hosp-col", "hospedagem", "Airbnb em Colonia del Sacramento", "2028-03-13", "2028-03-14", "airbnb", "col"],
+   ["hosp-tia", "hospedagem", "Casa da tia em Buenos Aires", "2028-03-14", "2028-03-26", "", "bsas", "Sem custo de hospedagem."],
+   ["voo-ida", "transporte", "Voo de ida para Montevidéu", "2028-03-07", "", "passagens", "mvd"],
+   ["estac", "transporte", "Estacionamento do aeroporto", "2028-03-07", "2028-03-26", "transporte", "mvd", "Carro fica no estacionamento privado durante a viagem."],
+   ["bus-pde", "transporte", "Ônibus Montevidéu a Punta del Este", "2028-03-10", "", "transporte", "pde"],
+   ["bus-col", "transporte", "Ônibus Punta del Este a Colonia", "2028-03-13", "", "transporte", "col"],
+   ["ferry", "transporte", "Ferry Colonia a Buenos Aires (só ida)", "2028-03-14", "", "ferry", "bsas"],
+   ["voo-volta", "transporte", "Voo de volta de Buenos Aires", "2028-03-26", "", "passagens", "bsas"],
+   ["boca", "passeio", "Visita ao estádio do Boca (La Bombonera)", "2028-03-15", "", "passeios", "bsas", "Conferir se não há jogo no dia."],
+   ["temaiken", "passeio", "Ingressos do Temaikèn", "2028-03-16", "", "passeios", "bsas"],
+   ["tierra", "passeio", "Ingressos do Tierra Santa", "2028-03-17", "", "passeios", "bsas", "Abre de sexta a domingo."],
+   ["costa", "passeio", "Passaporte do Parque de la Costa", "2028-03-18", "", "passeios", "bsas", "Fora do verão abre só sábado e domingo; conferir."],
+   ["tango", "passeio", "Jantar e show de tango", "2028-03-23", "", "passeios", "bsas", "Criança fica com a tia."],
+   ["milonga", "passeio", "Noite de milonga (só o casal)", "2028-03-24", "", "passeios", "bsas", "Criança fica com a tia."],
+  ].forEach(([id, tipo, titulo, inicio, fim, item, cidade, obs], i) => add("reservas", id, {
+    tipo, titulo, cidade, inicio, fim, hora: "", local: "", codigo: "", link: "", contato: "", valor: 0, item, status: "a_reservar", obs: obs || "", anexos: [], ordem: i }));
   return L;
 }
 
@@ -262,10 +284,10 @@ function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = fal
 
 /* ---------- Estado ---------- */
 const S = {
-  itens: { config: {}, meses: {}, depositos: {}, orcamento: {}, lancamentos: {}, tarefas: {}, dias: {} },
+  itens: { config: {}, meses: {}, depositos: {}, orcamento: {}, lancamentos: {}, tarefas: {}, dias: {}, reservas: {} },
   recs: [], envios: [],
   ui: lsGet("v28_ui", { aba: "resumo", dia: "01", fCidade: "todas", fCat: "todas", fStatus: "ativas", abertos: {} }),
-  codigo: lsGet("v28_codigo", ""), sync: "ok", carregado: false, ultimoLoad: 0, novosSessao: new Set(),
+  codigo: lsGet("v28_codigo", ""), sync: "ok", carregado: false, ultimoLoad: 0, novosSessao: new Set(), links: {},
 };
 const lista = col => Object.entries(S.itens[col]).map(([id, d]) => ({ id, ...d }));
 const cfg = () => S.itens.config.geral || { presentes: 0, teto: 15000, aeroporto: "" };
@@ -371,10 +393,15 @@ async function carregar(silencioso) {
     if (!r.itens.length && !Object.keys(pend).length) {
       const P = padroes(); await api("restaurar", { itens: P }); r.itens = P;
     }
-    const novo = { config: {}, meses: {}, depositos: {}, orcamento: {}, lancamentos: {}, tarefas: {}, dias: {} };
+    const novo = { config: {}, meses: {}, depositos: {}, orcamento: {}, lancamentos: {}, tarefas: {}, dias: {}, reservas: {} };
     r.itens.forEach(x => { if (novo[x.colecao]) novo[x.colecao][x.id] = x.dados; });
     for (const p of Object.values(pend)) { if (p.acao === "salvar") novo[p.colecao][p.id] = p.dados; else delete novo[p.colecao][p.id]; }
     S.itens = novo; S.recs = r.recomendacoes || []; S.envios = r.envios || [];
+    // Atualização 2 (14/12/2026): roteiro agrupado por região e aba Reservas
+    if (S.itens.config.geral && !(S.itens.config.geral.versao >= 2)) {
+      padroes().filter(x => x.colecao === "dias" || (x.colecao === "reservas" && !S.itens.reservas[x.id])).forEach(x => salvarItem(x.colecao, x.id, x.dados));
+      salvarItem("config", "geral", { ...S.itens.config.geral, versao: 2 });
+    }
     S.carregado = true; S.ultimoLoad = Date.now();
     if (S.ui.aba === "recs") { const nv = S.recs.filter(x => x.novo); if (nv.length) { nv.forEach(x => { S.novosSessao.add(x.id); x.novo = false; }); api("rec_vistas").catch(() => {}); } }
     marcarSync(Object.keys(pend).length ? "salvando" : "ok");
@@ -456,7 +483,7 @@ function renderHero() {
   const c = cidadeDoMomento(); aplicarTema(c);
   document.body.dataset.cidade = c;
   const dia = S.itens.dias[S.ui.dia];
-  const titulos = { resumo: "Nossa viagem 2028", poupanca: "Poupança", orcamento: "Orçamento", cronograma: "Cronograma", roteiro: dia ? `Dia ${dia.n} em ${CIDADES[dia.cidade].nome}` : "Roteiro", recs: "Dicas e recomendações" };
+  const titulos = { resumo: "Nossa viagem 2028", poupanca: "Poupança", orcamento: "Orçamento", cronograma: "Cronograma", roteiro: dia ? `Dia ${dia.n} em ${CIDADES[dia.cidade].nome}` : "Roteiro", reservas: "Reservas", recs: "Dicas e recomendações" };
   const n = Math.floor((INICIO - new Date()) / 86400000);
   const sub = n > 0 ? `<span><i class="ti ti-plane-departure"></i> ${n} dias para embarcar</span>` : `<span><i class="ti ti-heart"></i> Boa viagem!</span>`;
   $("#hero").innerHTML = heroSVG(c) + `<div class="faixa"><div><h1>${esc(titulos[S.ui.aba])}</h1><div class="sub">${sub}${syncHTML()}</div></div><button class="btn-ic" data-act="recarregar" aria-label="Atualizar dados"><i class="ti ti-refresh"></i></button></div>`;
@@ -519,6 +546,10 @@ function telaResumo() {
     ${estouro ? `<div class="alerta" style="margin-bottom:10px"><i class="ti ti-alert-triangle"></i>O orçamento passou do teto de ${brl(k.teto)}.</div>` : ""}
     <div class="grid2"><div class="stat"><b>${brl(k.alvo)}</b><span>Total-alvo</span></div><div class="stat"><b>${brl(k.gasto)}</b><span>Já gasto</span></div></div>
     <p class="muted" style="margin:10px 0 0">Folga até o teto: ${brl(k.teto - k.alvo)}</p></section>
+  ${(() => { const rs = listaReservas(); const pend = rs.filter(r => r.status === "a_reservar"); return `<section class="card"><h2><i class="ti ti-ticket"></i>Reservas</h2>
+    <div class="grid2"><div class="stat"><b>${pend.length}</b><span>A reservar</span></div><div class="stat"><b>${rs.filter(r => r.status === "pago").length} de ${rs.length}</b><span>Pagas</span></div></div>
+    ${pend.slice(0, 3).map(r => `<div class="linha"><i class="ti ${TIPOS_RES[r.tipo]?.i}" style="font-size:22px;color:${CIDADES[r.cidade]?.c1}"></i><div class="cresce"><b>${esc(r.titulo)}</b><div class="muted">${periodoRes(r)}</div></div></div>`).join("")}
+    <button class="btn sec mini" style="margin-top:8px" data-act="ir-reservas">Organizar reservas</button></section>`; })()}
   <section class="card"><h2><i class="ti ti-flag"></i>Próximas etapas</h2>
     ${prox.map(p => { const n = diasAte(p.d); return `<div class="linha"><i class="ti ${p.i}" style="font-size:22px;color:${p.c ? CIDADES[p.c].c1 : "var(--c1)"}"></i><div class="cresce"><b>${esc(p.t)}</b><div class="muted">${dBR(p.d)}</div></div><span class="pill ${n < 0 ? "p-bad" : n <= 30 ? "p-warn" : "p-neu"}">${faltaTxt(n)}</span></div>`; }).join("") || `<p class="vazio">Tudo feito!</p>`}
   </section>
@@ -575,7 +606,7 @@ function telaOrcamento() {
     <div class="barra" style="margin-top:10px;height:10px"><div style="width:${pc}%;${g > it.alvo ? "background:var(--bad)" : ""}"></div></div>
     <p style="margin:8px 0 0;font-weight:700;color:${dif < 0 ? "var(--bad)" : "var(--ok)"}">${dif < 0 ? "Passou " + brl(-dif) + " do alvo" : "Sobram " + brl(dif)}</p>
     <button class="btn sec mini" data-act="toggle" data-id="${it.id}" style="margin-top:8px"><i class="ti ti-chevron-${aberto ? "up" : "down"}"></i>${ls.length} lançamento${ls.length === 1 ? "" : "s"}</button>
-    ${aberto ? `<div style="margin-top:6px">${ls.map(l => `<div class="linha" style="flex-wrap:wrap">
+    ${aberto ? `<div style="margin-top:6px">${ls.map(l => l.reserva ? `<div class="linha"><i class="ti ti-ticket" style="font-size:22px;color:var(--c1)"></i><div class="cresce"><b>${esc(l.descricao)}</b><div class="muted">${dBR(l.data)} · vem da aba Reservas</div></div><b>${brl(l.valor)}</b></div>` : `<div class="linha" style="flex-wrap:wrap">
       <input class="in" type="date" style="width:150px" aria-label="Data" data-b="lancamentos|${l.id}|data" value="${esc(l.data)}">
       <input class="in cresce" style="min-width:140px" aria-label="Descrição" data-b="lancamentos|${l.id}|descricao" value="${esc(l.descricao)}" placeholder="Descrição">
       <div class="din" style="width:140px"><input class="in" inputmode="decimal" aria-label="Valor" data-b="lancamentos|${l.id}|valor" data-t="money" value="${num2(l.valor)}"></div>
@@ -616,6 +647,7 @@ function telaRoteiro() {
     <label class="campo" style="margin-top:10px"><span><i class="ti ${icTransp}"></i> Transporte do dia</span><input class="in" data-b="dias|${did}|transporte" value="${esc(d.transporte)}" placeholder="Sem deslocamento"></label>
     ${(d.n === 1 || d.n === 20) ? `<p class="muted" style="margin:8px 0 0"><i class="ti ti-plane"></i> Aeroporto: ${esc(c.aeroporto || "ainda não definido (ajuste no Resumo)")}</p>` : ""}
   </section>
+  ${blocoReservasDia(d)}
   <section class="card"><h2><i class="ti ti-clock-hour-4"></i>Momentos do dia</h2>
     ${MOMENTOS.map(m => { const mm = (d.momentos || {})[m.k] || {}; const r = mm.rec ? recPorId[mm.rec] : null; return `
     <div class="mom"><i class="ti ${m.i}"></i><div><div class="rot">${m.n}</div>
@@ -624,6 +656,18 @@ function telaRoteiro() {
       <button class="btn sec mini" style="margin-top:6px" data-act="encaixar" data-dia="${did}" data-mom="${m.k}"><i class="ti ti-star"></i>Encaixar favorita</button></div>
       <input type="checkbox" class="chk" style="margin-top:30px" aria-label="${m.n} feito" data-b="dias|${did}|momentos.${m.k}.feito" data-t="bool" ${mm.feito ? "checked" : ""}></div>`; }).join("")}
   </section>`;
+}
+
+function blocoReservasDia(d) {
+  const h = hospedagemDaNoite(d.data);
+  const sai = listaReservas().find(r => r.tipo === "hospedagem" && r.fim === d.data);
+  const doDia = listaReservas().filter(r => r.tipo !== "hospedagem" && r.inicio === d.data);
+  const st = r => { const s = STATUS_RES[r.status] || STATUS_RES.a_reservar; return `<span class="pill ${s[0]}">${s[1]}</span>`; };
+  return `<section class="card"><h2><i class="ti ti-bed"></i>Onde dormimos</h2>
+    ${h ? `<div class="linha"><div class="cresce"><b>${esc(h.titulo)}</b><div class="muted">${h.inicio === d.data ? "Check-in hoje" + (h.hora ? " às " + esc(h.hora) : "") : "Noite " + (Math.round((dataLocal(d.data) - dataLocal(h.inicio)) / 86400000) + 1) + " de " + Math.round((dataLocal(h.fim) - dataLocal(h.inicio)) / 86400000)}${h.local ? " · " + esc(h.local) : ""}</div></div>${st(h)}</div>` : `<p class="muted" style="margin:0">${d.n === 20 ? "Volta para casa, sem hospedagem." : "Nenhuma hospedagem cadastrada para esta noite."}</p>`}
+    ${sai && sai !== h ? `<p class="muted" style="margin:6px 0 0"><i class="ti ti-door-exit"></i> Check-out de ${esc(sai.titulo)}</p>` : ""}
+    ${doDia.length ? `<h3 style="margin-top:12px">Reservas do dia</h3>${doDia.map(r => `<div class="linha"><i class="ti ${TIPOS_RES[r.tipo]?.i || "ti-ticket"}" style="font-size:22px;color:var(--c1)"></i><div class="cresce"><b>${esc(r.titulo)}</b>${r.hora || r.codigo ? `<div class="muted">${esc([r.hora, r.codigo && "código " + r.codigo].filter(Boolean).join(" · "))}</div>` : ""}</div>${st(r)}</div>`).join("")}` : ""}
+    <button class="btn sec mini" style="margin-top:10px" data-act="ir-reservas"><i class="ti ti-ticket"></i>Ver reservas</button></section>`;
 }
 
 function telaRecs() {
@@ -669,8 +713,100 @@ function cardRec(r) {
     </div></article>`;
 }
 
+/* ---------- Reservas ---------- */
+const listaReservas = () => lista("reservas").sort((a, b) => (a.inicio || "").localeCompare(b.inicio || "") || (a.ordem ?? 0) - (b.ordem ?? 0));
+const periodoRes = r => r.fim && r.fim !== r.inicio ? `${dBR(r.inicio)} a ${dBR(r.fim)}` : dBR(r.inicio);
+function hospedagemDaNoite(iso) { return listaReservas().find(r => r.tipo === "hospedagem" && r.inicio && r.fim && r.inicio <= iso && iso < r.fim); }
+// Reserva paga com valor vira lançamento no orçamento; desmarcar tira o lançamento
+function sincronizarLancamento(rid) {
+  const r = S.itens.reservas[rid]; const lid = "res-" + rid;
+  const deve = r && r.status === "pago" && Number(r.valor) > 0 && r.item && S.itens.orcamento[r.item];
+  if (deve) {
+    const novo = { item: r.item, data: r.inicio || isoLocal(new Date()), descricao: "Reserva: " + r.titulo, valor: Number(r.valor), reserva: rid };
+    if (JSON.stringify(novo) !== JSON.stringify(S.itens.lancamentos[lid])) salvarItem("lancamentos", lid, novo);
+  } else if (S.itens.lancamentos[lid]) excluirItem("lancamentos", lid);
+}
+function telaReservas() {
+  const f = S.ui.fRes || "todas";
+  const todas = listaReservas();
+  const rs = f === "todas" ? todas : f === "pendentes" ? todas.filter(r => r.status === "a_reservar") : todas.filter(r => r.tipo === f);
+  const conta = s => todas.filter(r => r.status === s).length;
+  const total = todas.reduce((s, r) => s + (Number(r.valor) || 0), 0);
+  const pago = todas.filter(r => r.status === "pago").reduce((s, r) => s + (Number(r.valor) || 0), 0);
+  const itensOrc = lista("orcamento").sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
+  return `
+  <section class="card"><h2><i class="ti ti-ticket"></i>Situação das reservas</h2>
+    <div class="grid2"><div class="stat"><b>${conta("a_reservar")}</b><span>A reservar</span></div><div class="stat"><b>${conta("reservado")}</b><span>Reservadas</span></div>
+    <div class="stat"><b>${conta("pago")}</b><span>Pagas</span></div><div class="stat"><b>${brl(pago)}</b><span>Pago de ${brl(total)}</span></div></div>
+    <p class="muted" style="margin:10px 0 0">Ao marcar como Pago, o valor entra sozinho no item escolhido do Orçamento.</p></section>
+  <div class="filtros" role="group" aria-label="Tipo de reserva">${[["todas", "Todas"], ["pendentes", "A reservar"], ...Object.entries(TIPOS_RES).map(([k, v]) => [k, v.n])].map(([k, n]) => `<button data-fr="${k}" aria-pressed="${f === k}">${n}</button>`).join("")}</div>
+  ${rs.map(r => cardReserva(r, itensOrc)).join("") || `<div class="card vazio">Nenhuma reserva aqui.</div>`}
+  <section class="card"><h2><i class="ti ti-plus"></i>Nova reserva</h2><div class="botoes">${Object.entries(TIPOS_RES).map(([k, v]) => `<button class="btn sec" data-act="add-res" data-tipo="${k}"><i class="ti ${v.i}"></i>${v.n}</button>`).join("")}</div></section>`;
+}
+function cardReserva(r, itensOrc) {
+  const t = TIPOS_RES[r.tipo] || TIPOS_RES.passeio; const st = STATUS_RES[r.status] || STATUS_RES.a_reservar; const ab = S.ui.abertos["r-" + r.id];
+  const cor = CIDADES[r.cidade]?.c1 || "var(--c1)";
+  const b = (campo, extra = "") => `data-b="reservas|${r.id}|${campo}" ${extra}`;
+  return `<section class="card" style="border-left:5px solid ${cor};border-radius:0 20px 20px 0">
+    <div style="display:flex;gap:10px;align-items:flex-start"><i class="ti ${t.i}" style="font-size:26px;color:${cor};margin-top:2px"></i>
+      <div class="cresce"><b style="font-family:Outfit;font-size:17px">${esc(r.titulo)}</b><div class="muted">${periodoRes(r)}${r.hora ? " · " + esc(r.hora) : ""}${Number(r.valor) ? " · " + brl(r.valor) : ""}</div></div>
+      <span class="pill ${st[0]}">${st[1]}</span></div>
+    <div class="botoes" style="margin-top:10px">
+      <select class="in" style="width:auto;flex:1" aria-label="Situação" ${b("status")}>${Object.entries(STATUS_RES).map(([k, v]) => `<option value="${k}" ${r.status === k ? "selected" : ""}>${v[1]}</option>`).join("")}</select>
+      <button class="btn sec mini" data-act="toggle" data-id="r-${r.id}"><i class="ti ti-chevron-${ab ? "up" : "down"}"></i>Detalhes${(r.anexos || []).length ? ` · ${r.anexos.length} anexo${r.anexos.length > 1 ? "s" : ""}` : ""}</button></div>
+    ${ab ? `<div style="display:grid;gap:10px;margin-top:12px">
+      <label class="campo">Nome<input class="in" ${b("titulo")} value="${esc(r.titulo)}"></label>
+      <div class="grid2"><label class="campo">${r.tipo === "hospedagem" ? "Check-in" : "Data"}<input class="in" type="date" ${b("inicio")} value="${esc(r.inicio)}"></label>
+      <label class="campo">${r.tipo === "hospedagem" ? "Check-out" : "Até (opcional)"}<input class="in" type="date" ${b("fim")} value="${esc(r.fim)}"></label></div>
+      <div class="grid2"><label class="campo">Horário<input class="in" ${b("hora")} value="${esc(r.hora)}" placeholder="Ex.: 14h"></label>
+      <label class="campo">Cidade<select class="in" ${b("cidade")}>${Object.entries(CIDADES).map(([k, v]) => `<option value="${k}" ${r.cidade === k ? "selected" : ""}>${v.nome}</option>`).join("")}</select></label></div>
+      <label class="campo">Endereço ou local<input class="in" ${b("local")} value="${esc(r.local)}"></label>
+      <div class="grid2"><label class="campo">Código da reserva<input class="in" ${b("codigo")} value="${esc(r.codigo)}"></label>
+      <label class="campo">Contato<input class="in" ${b("contato")} value="${esc(r.contato)}" placeholder="Telefone ou nome"></label></div>
+      <label class="campo">Link (site ou e-mail da reserva)<input class="in" type="url" ${b("link")} value="${esc(r.link)}" placeholder="https://"></label>
+      ${/^https:\/\//i.test(r.link || "") ? `<a href="${esc(r.link)}" target="_blank" rel="noopener"><i class="ti ti-external-link"></i> Abrir link</a>` : ""}
+      <div class="grid2"><label class="campo">Valor<div class="din"><input class="in" inputmode="decimal" ${b("valor", 'data-t="money"')} value="${num2(r.valor)}" placeholder="0,00"></div></label>
+      <label class="campo">Item do orçamento<select class="in" ${b("item")}><option value="">Nenhum</option>${itensOrc.map(i => `<option value="${i.id}" ${r.item === i.id ? "selected" : ""}>${esc(i.nome)}</option>`).join("")}</select></label></div>
+      <label class="campo">Observações<textarea class="in" ${b("obs")}>${esc(r.obs)}</textarea></label>
+      <div><b>Comprovantes</b>
+        ${(r.anexos || []).map((a, i) => `<div class="linha"><i class="ti ${/pdf/.test(a.tipo) ? "ti-file-type-pdf" : "ti-photo"}" style="font-size:22px;color:var(--c1)"></i><span class="cresce" style="overflow-wrap:anywhere">${esc(a.nome)}</span>
+          ${S.links[a.path] ? `<a class="btn sec mini" href="${esc(S.links[a.path])}" target="_blank" rel="noopener">Abrir</a>` : `<button class="btn sec mini" data-act="link-anexo" data-id="${r.id}">Carregar</button>`}
+          <button class="ic" data-act="del-anexo" data-id="${r.id}" data-i="${i}" aria-label="Excluir comprovante"><i class="ti ti-trash"></i></button></div>`).join("") || `<p class="muted" style="margin:4px 0">Nenhum comprovante.</p>`}
+        ${DEMO ? `<p class="muted">Anexos só funcionam com o Supabase configurado.</p>` : `<label class="btn sec mini" style="margin-top:6px"><i class="ti ti-paperclip"></i>Anexar PDF ou foto<input type="file" accept="application/pdf,image/*" data-anexo="${r.id}" hidden></label>`}
+        <div id="up-${r.id}" class="muted"></div></div>
+      <button class="btn perigo mini" data-act="del-res" data-id="${r.id}"><i class="ti ti-trash"></i>Excluir reserva</button>
+    </div>` : ""}
+  </section>`;
+}
+async function carregarLinks(rid) {
+  const r = S.itens.reservas[rid]; if (!r) return;
+  for (const a of r.anexos || []) if (!S.links[a.path]) { try { S.links[a.path] = (await api("anexo_link", { path: a.path })).url; } catch {} }
+  render();
+}
+function arquivoBase64(file) { return new Promise((ok, erro) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(",")[1]); fr.onerror = erro; fr.readAsDataURL(file); }); }
+async function reduzirImagem(file) {
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type) || file.size < 1500000) return file;
+  const img = await createImageBitmap(file); const esc2 = Math.min(1, 1800 / Math.max(img.width, img.height));
+  const cv = document.createElement("canvas"); cv.width = Math.round(img.width * esc2); cv.height = Math.round(img.height * esc2);
+  cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height);
+  const blob = await new Promise(ok => cv.toBlob(ok, "image/jpeg", 0.82));
+  return new File([blob], file.name.replace(/\.\w+$/, "") + ".jpg", { type: "image/jpeg" });
+}
+async function anexar(rid, file) {
+  const out = $("#up-" + rid);
+  try {
+    if (out) out.textContent = "Enviando...";
+    const f = await reduzirImagem(file);
+    if (f.size > 6 * 1024 * 1024) throw new Error("Arquivo maior que 6 MB.");
+    const tipo = f.type || (f.name.toLowerCase().endsWith(".pdf") ? "application/pdf" : "image/jpeg");
+    const { path } = await api("anexo_enviar", { reserva: rid, nome: f.name, tipo, dados: await arquivoBase64(f) });
+    const r = S.itens.reservas[rid]; r.anexos = [...(r.anexos || []), { path, nome: f.name, tipo }];
+    salvarItem("reservas", rid, r); toast("Comprovante anexado."); carregarLinks(rid);
+  } catch (e) { if (out) out.textContent = "Não foi possível anexar: " + e.message; }
+}
+
 /* ---------- Render ---------- */
-const TELAS = { resumo: telaResumo, poupanca: telaPoupanca, orcamento: telaOrcamento, cronograma: telaCronograma, roteiro: telaRoteiro, recs: telaRecs };
+const TELAS = { resumo: telaResumo, poupanca: telaPoupanca, orcamento: telaOrcamento, cronograma: telaCronograma, roteiro: telaRoteiro, reservas: telaReservas, recs: telaRecs };
 function render() {
   if (!DEMO && !S.codigo) return telaLogin();
   if (!S.carregado) return;
@@ -745,7 +881,12 @@ function excluirItem(col, id) { delete S.itens[col][id]; enfileirar("excluir", c
 
 const ACOES = {
   "recarregar": () => carregar(),
-  "toggle": b => { S.ui.abertos[b.dataset.id] = !S.ui.abertos[b.dataset.id]; salvarUI(); render(); },
+  "toggle": b => { S.ui.abertos[b.dataset.id] = !S.ui.abertos[b.dataset.id]; salvarUI(); render(); if (S.ui.abertos[b.dataset.id] && b.dataset.id.startsWith("r-") && !DEMO) carregarLinks(b.dataset.id.slice(2)); },
+  "add-res": b => { const id = novoId(); const tipo = b.dataset.tipo; salvarItem("reservas", id, { tipo, titulo: "Nova reserva de " + TIPOS_RES[tipo].n.toLowerCase(), cidade: "bsas", inicio: "2028-03-14", fim: "", hora: "", local: "", codigo: "", link: "", contato: "", valor: 0, item: { hospedagem: "airbnb", transporte: "transporte", passeio: "passeios" }[tipo], status: "a_reservar", obs: "", anexos: [], ordem: 99 }); S.ui.abertos["r-" + id] = true; S.ui.fRes = "todas"; render(); setTimeout(() => document.querySelector(`[data-b="reservas|${id}|titulo"]`)?.select(), 50); },
+  "del-res": b => { const r = S.itens.reservas[b.dataset.id]; confirmar("Excluir reserva", `Excluir "${r?.titulo}" e os comprovantes dela? Se estava paga, o lançamento no orçamento também sai.`, "Excluir", () => { (r.anexos || []).forEach(a => api("anexo_excluir", { path: a.path }).catch(() => {})); const lid = "res-" + b.dataset.id; if (S.itens.lancamentos[lid]) excluirItem("lancamentos", lid); excluirItem("reservas", b.dataset.id); render(); }); },
+  "link-anexo": b => carregarLinks(b.dataset.id),
+  "del-anexo": b => { const r = S.itens.reservas[b.dataset.id]; const a = r.anexos[Number(b.dataset.i)]; confirmar("Excluir comprovante", `Excluir "${a.nome}"?`, "Excluir", () => { api("anexo_excluir", { path: a.path }).catch(() => {}); r.anexos = r.anexos.filter(x => x !== a); salvarItem("reservas", b.dataset.id, r); render(); }); },
+  "ir-reservas": () => irAba("reservas"),
   "del": b => { excluirItem(b.dataset.col, b.dataset.id); render(); },
   "add-deposito": () => { salvarItem("depositos", novoId(), { data: isoLocal(new Date()), descricao: "", valor: 0 }); render(); },
   "add-lanc": b => { salvarItem("lancamentos", novoId(), { item: b.dataset.id, data: isoLocal(new Date()), descricao: "", valor: 0 }); S.ui.abertos[b.dataset.id] = true; render(); },
@@ -781,7 +922,7 @@ const ACOES = {
       $("#colar").value = "";
     } catch (e) { out.innerHTML = `<div class="alerta" style="margin-top:10px">${esc(e.message)}</div>`; }
   },
-  "restaurar": () => confirmar("Restaurar valores originais", "Isso apaga tudo o que vocês dois editaram na poupança, no orçamento, no cronograma e no roteiro, e volta aos valores do início. As recomendações continuam.", "Restaurar", async () => {
+  "restaurar": () => confirmar("Restaurar valores originais", "Isso apaga tudo o que vocês dois editaram na poupança, no orçamento, no cronograma, no roteiro e nas reservas, e volta aos valores do início. As recomendações continuam.", "Restaurar", async () => {
     try { pend = {}; lsSet("v28_pendentes", pend); await api("restaurar", { itens: padroes() }); await carregar(); toast("Valores originais restaurados."); } catch (e) { toast("Não foi possível restaurar: " + e.message); } }),
   "sair": () => confirmar("Sair deste aparelho", "O código da família será esquecido neste aparelho. Os dados continuam salvos.", "Sair", () => { S.carregado = false; sairPorCodigo(" "); }),
   "confirmar-sim": () => { const a = confirmar.acao; fecharModal(); a && a(); },
@@ -795,6 +936,7 @@ document.addEventListener("click", e => {
   const dia = e.target.closest("[data-dia]:not([data-act])"); if (dia) { S.ui.dia = dia.dataset.dia; salvarUI(); return render(); }
   const fc = e.target.closest("[data-fc]"); if (fc) { S.ui.fCidade = fc.dataset.fc; salvarUI(); return render(); }
   const fs = e.target.closest("[data-fs]"); if (fs) { S.ui.fStatus = fs.dataset.fs; salvarUI(); return render(); }
+  const fr = e.target.closest("[data-fr]"); if (fr) { S.ui.fRes = fr.dataset.fr; salvarUI(); return render(); }
   const b = e.target.closest("[data-act]"); if (b && ACOES[b.dataset.act]) ACOES[b.dataset.act](b, e);
 });
 function aplicarCampo(t) {
@@ -802,6 +944,7 @@ function aplicarCampo(t) {
   const v = tipo === "money" ? lerValor(t.value) : tipo === "bool" ? t.checked : t.value;
   const alvo = S.itens[col][id] ??= {};
   setPath(alvo, path, v); enfileirar("salvar", col, id);
+  if (col === "reservas") sincronizarLancamento(id);
 }
 document.addEventListener("input", e => { const t = e.target; if (t.matches("[data-b]") && t.type !== "checkbox") aplicarCampo(t); });
 document.addEventListener("change", e => {
@@ -809,6 +952,7 @@ document.addEventListener("change", e => {
   if (t.matches("[data-b]")) { aplicarCampo(t); renderDepois(); }
   else if (t.matches("[data-rm]")) { const [id, campo] = t.dataset.rm.split("|"); const campos = { [campo]: t.checked }; if (campo === "descartada" && t.checked) campos.quero_visitar = false; if (campo === "quero_visitar" && t.checked) campos.descartada = false; recEditar(id, campos); }
   else if (t.matches("[data-fcat]")) { S.ui.fCat = t.value; salvarUI(); render(); }
+  else if (t.matches("[data-anexo]") && t.files[0]) anexar(t.dataset.anexo, t.files[0]);
 });
 document.addEventListener("submit", e => {
   if (e.target.id !== "form-login") return; e.preventDefault();
@@ -829,6 +973,7 @@ function tabelasExport() {
   T["Lançamentos"] = [["Data", "Item", "Descrição", "Valor"], ...k.lanc.sort((a, b) => (a.data || "").localeCompare(b.data || "")).map(l => [dBR(l.data), S.itens.orcamento[l.item]?.nome || "", l.descricao || "", Number(l.valor) || 0])];
   T["Cronograma"] = [["Data", "Tarefa", "Período", "Feita"], ...lista("tarefas").sort((a, b) => (a.data || "").localeCompare(b.data || "")).map(t => [dBR(t.data), t.titulo, t.periodo || "", t.feito ? "Sim" : "Não"])];
   T["Roteiro"] = [["Dia", "Data", "Cidade", "Título", "Transporte", ...MOMENTOS.map(m => m.n)], ...lista("dias").sort((a, b) => a.n - b.n).map(d => [d.n, dBR(d.data), CIDADES[d.cidade].nome, d.titulo, d.transporte, ...MOMENTOS.map(m => { const x = d.momentos?.[m.k] || {}; return (x.texto || "") + (x.feito ? " (feito)" : ""); })])];
+  T["Reservas"] = [["Tipo", "Reserva", "Cidade", "Início", "Fim", "Horário", "Código", "Local", "Contato", "Valor", "Situação", "Link"], ...listaReservas().map(r => [TIPOS_RES[r.tipo]?.n || "", r.titulo, CIDADES[r.cidade]?.nome || "", dBR(r.inicio), dBR(r.fim), r.hora || "", r.codigo || "", r.local || "", r.contato || "", Number(r.valor) || 0, (STATUS_RES[r.status] || [])[1] || "", r.link || ""])];
   T["Recomendações aprovadas"] = [["Cidade", "Nome", "Categoria", "Custo", "Já fui", "Fonte"], ...S.recs.filter(r => r.quero_visitar && !r.descartada).map(r => [r.cidade, r.nome, CATS[r.categoria]?.n || "", r.custo_aproximado, r.ja_fui ? "Sim" : "Não", r.fonte_url || ""])];
   return T;
 }

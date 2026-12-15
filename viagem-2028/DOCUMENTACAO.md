@@ -1,15 +1,16 @@
 # Documentação Técnica e Manual do Usuário
 
 Sistema: Viagem em Família 2028 (app de planejamento da viagem ao Uruguai e a Buenos Aires)
-Versão atual: 1.0
+Versão atual: 1.1
 Desenvolvido por: Raphaella Cangane
-Diretório: viagem-familia-2028/
+Diretório: viagem-familia-2028/ (publicado em https://raphacangane01-ai.github.io/paulo-e-rapha/viagem-2028/, pasta viagem-2028 do repositório paulo-e-rapha)
 
 ```
 viagem-familia-2028/
   site/index.html                         app completo (vai para o GitHub Pages)
   supabase/schema.sql                     tabelas, segurança e as 23 recomendações iniciais
   supabase/functions/app/index.ts         função usada pelo app (código da família)
+  supabase/functions/*/comum.ts           trecho comum às duas funções
   supabase/functions/recomendacoes/index.ts  função que recebe a Muse (token)
   fonte/                                  arquivos de origem usados pelo build.py
   build.py                                monta os arquivos finais a partir de fonte/
@@ -24,15 +25,17 @@ Etapas principais:
 
 1. A família abre o link do GitHub Pages e digita o código da família (uma vez por aparelho).
 2. A função `app` do Supabase confere o código e devolve os dados guardados no banco.
-3. A família usa as 6 abas: Resumo, Poupança, Orçamento, Cronograma, Roteiro e Dicas. Cada edição é gravada sozinha.
-4. Toda semana a Muse envia um POST com recomendações para a função `recomendacoes`, que confere o token e grava sem duplicar.
-5. Na aba Dicas, a família marca Quero visitar, Já fui ou Descartar.
-6. No Roteiro, cada momento do dia (manhã, almoço, tarde, café da tarde, jantar, noite) recebe uma favorita da categoria certa.
+3. A família usa as 7 abas: Resumo, Poupança, Orçamento, Cronograma, Roteiro, Reservas e Dicas. Cada edição é gravada sozinha.
+4. Na aba Reservas, cada hospedagem, transporte ou passeio com ingresso recebe datas, código, link, valor, situação e comprovantes. Ao marcar como Pago, o valor vira lançamento no Orçamento.
+5. Toda semana a Muse envia um POST com recomendações para a função `recomendacoes`, que confere o token e grava sem duplicar.
+6. Na aba Dicas, a família marca Quero visitar, Já fui ou Descartar.
+7. No Roteiro, cada dia mostra onde a família dorme e as reservas do dia, e cada momento do dia (manhã, almoço, tarde, café da tarde, jantar, noite) recebe uma favorita da categoria certa.
 
 ## 2. Histórico de Versões
 
 | Versão / Data | O que mudou |
 | --- | --- |
+| 1.1 / 14/12/2026 | Aba Reservas (16 reservas iniciais), comprovantes em PDF ou foto, lançamento automático no Orçamento, Onde dormimos em cada dia, roteiro de Buenos Aires agrupado por região, Tierra Santa, Parque de la Costa, estádio do Boca e noite de milonga, segredos guardados na tabela segredos |
 | 1.0 / 14/12/2026 | Primeira versão: 6 abas, tema por cidade, Supabase com código da família, endpoint da Muse, 23 recomendações iniciais, exportação em planilha e PDF, modo demonstração |
 
 ## 3. Pré-requisitos do Ambiente
@@ -59,7 +62,7 @@ Não existe executável: o app é uma página HTML. Os arquivos finais já estã
 
 ### 4.2 Segredos
 
-Em Edge Functions, área Secrets, criar:
+Na versão publicada, os segredos ficam na tabela `segredos` do banco (RLS ligado, sem acesso pela chave pública), porque o cadastro de segredos do Supabase estava pausado. As funções leem primeiro o segredo do Supabase e, se não existir, a tabela. Para usar o cadastro do Supabase, criar em Edge Functions, área Secrets:
 
 | Segredo | Conteúdo |
 | --- | --- |
@@ -95,6 +98,8 @@ Gera de novo `site/index.html`, `supabase/schema.sql` e as duas funções. As re
 | --- | --- | --- |
 | Família | Campos editáveis das abas | Tabela `itens` (coleções config, meses, depositos, orcamento, lancamentos, tarefas, dias) |
 | Família | Marcações e edições das recomendações | Tabela `recomendacoes` |
+| Família | Reservas | Coleção `reservas` da tabela `itens` |
+| Família | Comprovantes (PDF, JPG, PNG, WEBP, HEIC, até 6 MB) | Bucket privado `comprovantes` do Supabase Storage, pasta com o id da reserva |
 | Muse | POST semanal em `/functions/v1/recomendacoes` | Tabela `recomendacoes` e registro em `envios` |
 | Família | JSON colado no campo Colar atualização da Muse | Mesmo caminho do envio da Muse, com origem `colado` |
 
@@ -124,6 +129,18 @@ Regras das recomendações:
 7. Lugar excluído fica com `excluida = true` e é ignorado se chegar de novo.
 8. Máximo de 50 itens por envio.
 
+Reservas:
+
+| Regra | Como funciona |
+| --- | --- |
+| Situação | A reservar, Reservado ou Pago |
+| Lançamento automático | Situação Pago, valor maior que zero e item do orçamento escolhido: cria o lançamento `res-<id>` no item; qualquer outra combinação remove esse lançamento |
+| Lançamento automático no Orçamento | Aparece sem campos editáveis, com a nota "vem da aba Reservas"; para mudar, edite a reserva |
+| Onde dormimos | Hospedagem com check-in até a data do dia e check-out depois dele |
+| Reservas do dia | Transportes e passeios com data de início igual ao dia |
+| Comprovantes | Fotos acima de 1,5 MB são reduzidas para 1.800 px antes do envio; o link para abrir vale 1 hora |
+| Atualização 2 | Na primeira abertura depois da versão 1.1, o app grava o roteiro novo e as reservas iniciais e marca `versao: 2` na configuração |
+
 Encaixe no roteiro (só aparecem favoritas da cidade do dia):
 
 | Momento | Categorias |
@@ -139,8 +156,8 @@ Sincronização: cada edição é gravada cerca de 0,8 segundo depois de parar d
 
 | Saída | Formato | Nome do arquivo |
 | --- | --- | --- |
-| Exportar planilha | xlsx com 7 abas (Resumo, Poupança, Orçamento, Lançamentos, Cronograma, Roteiro, Recomendações aprovadas) | `Viagem em familia 2028.xlsx` |
-| Exportar PDF | A4 paisagem com as mesmas 7 tabelas | `Viagem em familia 2028.pdf` |
+| Exportar planilha | xlsx com 8 abas (Resumo, Poupança, Orçamento, Lançamentos, Cronograma, Roteiro, Reservas, Recomendações aprovadas) | `Viagem em familia 2028.xlsx` |
+| Exportar PDF | A4 paisagem com as mesmas 8 tabelas | `Viagem em familia 2028.pdf` |
 | Resposta à Muse | JSON com recebidas, novas, atualizadas, ignoradas, erros e avisos | |
 
 ### 5.4 Endpoint da Muse
@@ -167,6 +184,7 @@ Categorias: passeio, restaurante, cafe, lanchonete, sorveteria, criancas, gratui
 | 5 códigos errados seguidos do mesmo endereço | 429 | Bloqueio de 10 minutos |
 | Sem internet | | Edições ficam na fila do aparelho; o cabeçalho mostra Sem conexão |
 | Falha no banco | 500 | Mensagem com o detalhe; nada é perdido no aparelho |
+| Comprovante de tipo não aceito ou maior que 6 MB | 400 | Mensagem abaixo do botão Anexar; nada é enviado |
 
 ## 6. Guia de Uso Operacional
 
@@ -178,8 +196,9 @@ Categorias: passeio, restaurante, cafe, lanchonete, sorveteria, criancas, gratui
 4. Orçamento: abrir o item e adicionar lançamentos (data, descrição, valor). Adicionar ou excluir itens.
 5. Cronograma: marcar tarefas feitas, mudar datas e adicionar novas.
 6. Roteiro: escolher o dia na faixa de cima, editar título, transporte e momentos, marcar feito e tocar em Encaixar favorita.
-7. Dicas: filtrar por cidade, situação e categoria; marcar Quero visitar, Já fui ou Descartar; editar ou excluir.
-8. Adicionar à tela inicial: no Chrome do Android, menu e Adicionar à tela inicial; no Safari do iPhone, Compartilhar e Adicionar à Tela de Início.
+7. Reservas: filtrar por tipo ou A reservar, abrir Detalhes, preencher datas, código, link, valor e item do orçamento, anexar o comprovante e mudar a situação para Pago.
+8. Dicas: filtrar por cidade, situação e categoria; marcar Quero visitar, Já fui ou Descartar; editar ou excluir.
+9. Adicionar à tela inicial: no Chrome do Android, menu e Adicionar à tela inicial; no Safari do iPhone, Compartilhar e Adicionar à Tela de Início.
 
 ### 6.2 Retomada após interrupção
 
@@ -205,7 +224,8 @@ Se a internet cair, continue usando: as edições ficam guardadas no aparelho e 
 - O código da família fica salvo no aparelho (`localStorage`). Em aparelho emprestado, use o botão Sair deste aparelho.
 - Textos vindos da Muse são exibidos como texto, nunca como HTML, e só links https são abertos.
 - Não coloque documentos, números de cartão ou dados bancários no app.
-- Restaurar valores originais apaga as edições dos dois; as recomendações são mantidas.
+- Restaurar valores originais apaga as edições dos dois, inclusive as reservas; as recomendações são mantidas.
+- Os comprovantes ficam num bucket privado e só abrem com link temporário de 1 hora, gerado pela função depois de conferir o código da família.
 
 ## 9. Solução de Problemas Comuns
 
@@ -220,4 +240,6 @@ Se a internet cair, continue usando: as edições ficam guardadas no aparelho e 
 | Recomendação não aparece para encaixar | Não está como Quero visitar, é de outra cidade ou de categoria que não combina | Marcar Quero visitar ou ajustar a categoria em Editar |
 | Recomendação ficou como Outro | Muse mandou sem categoria | Editar e escolher a categoria; pedir à Muse o campo `categoria` |
 | Planilha ou PDF não baixa | Biblioteca externa bloqueada pela rede | Tentar em outra rede ou navegador |
+| Reserva paga não aparece no Orçamento | Valor zerado ou item do orçamento em branco | Preencher o valor e escolher o item na reserva |
+| Comprovante não abre | Link de 1 hora expirou | Fechar e abrir os Detalhes da reserva, ou tocar em Carregar |
 | Dados diferentes entre os celulares | Um aparelho ficou sem conexão | Tocar no botão de atualizar no topo |
