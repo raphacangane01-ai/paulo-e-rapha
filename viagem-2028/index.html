@@ -1,0 +1,879 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Viagem em família 2028</title>
+<meta name="claude:search" content="Aplicativo de planejamento de uma viagem em família pelo Uruguai e por Buenos Aires, com poupança, orçamento, cronograma, roteiro dia a dia e recomendações de lugares. Visual colorido com ilustrações de cada cidade e navegação por abas no celular. Parecido com um planner de viagem ou organizador de roteiro.">
+<meta name="theme-color" content="#1f5f8b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.19.0/dist/tabler-icons.min.css">
+<style>
+:root{color-scheme:light dark;--c1:#1f5f8b;--c2:#f2b134;--bg:light-dark(#f6f8fb,#0f1418);--card:light-dark(#ffffff,#1a2127);--ink:light-dark(#16212b,#eef2f5);--muted:light-dark(#5b6b78,#9fb0bd);--line:light-dark(#e3e9ef,#2a343c);--ok:#1f9d6b;--bad:#d6453d;--warn:#d98a14;--soft:color-mix(in srgb,var(--c1) 10%,var(--bg))}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--soft);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom));transition:background .4s}
+h1,h2,h3{font-family:Outfit,system-ui,sans-serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:var(--c1)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.hero{position:relative;background:var(--c1);color:#fff;overflow:hidden;padding-top:env(safe-area-inset-top)}
+.hero svg{display:block;width:100%;height:170px}
+.hero .faixa{padding:14px 18px 18px;display:flex;align-items:flex-end;justify-content:space-between;gap:12px;max-width:820px;margin:0 auto}
+.hero h1{font-size:30px;font-weight:800;letter-spacing:-.01em}
+.hero .sub{opacity:.92;font-size:14px;margin-top:4px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.hero .btn-ic{background:rgba(255,255,255,.18);border:0;color:#fff;width:44px;height:44px;border-radius:14px;font-size:22px;cursor:pointer;flex:none}
+.sync{display:inline-flex;align-items:center;gap:4px;font-size:13px;background:rgba(255,255,255,.16);padding:2px 9px;border-radius:99px}
+.demo{background:var(--c2);color:#1b1b1b;font-size:13px;text-align:center;padding:6px 12px;font-weight:700}
+</style>
+<header class="hero" id="hero"></header>
+<div id="aviso-demo" class="demo" hidden>Modo demonstração: os dados ficam só neste aparelho até o Supabase ser configurado.</div>
+
+<style>
+main{max-width:820px;margin:0 auto;padding:16px 14px 8px;display:grid;gap:14px}
+.card{background:var(--card);border-radius:20px;padding:18px;box-shadow:0 1px 0 var(--line),0 8px 24px -18px rgba(0,0,0,.35)}
+.card h2{font-size:20px;font-weight:700;display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.card h2 i{color:var(--c1);font-size:22px}
+.card h3{font-size:16px;font-weight:700}
+.muted{color:var(--muted);font-size:14px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.stat{background:var(--soft);border-radius:14px;padding:12px}
+.stat b{display:block;font-family:Outfit;font-size:22px;font-weight:700;line-height:1.15}
+.stat span{font-size:13px;color:var(--muted)}
+.cd{text-align:center;background:var(--c1);color:#fff;border-radius:16px;padding:12px 4px}
+.cd b{font-family:Outfit;font-size:34px;font-weight:800;display:block;line-height:1}
+.cd span{font-size:12px;opacity:.9}
+.barra{height:14px;background:var(--line);border-radius:99px;overflow:hidden}
+.barra>div{height:100%;background:linear-gradient(90deg,var(--c1),var(--c2));border-radius:99px;transition:width .8s}
+.linha{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.linha:first-child{border-top:0}
+.cresce{flex:1}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.p-ok{background:color-mix(in srgb,var(--ok) 16%,transparent);color:var(--ok)}
+.p-bad{background:color-mix(in srgb,var(--bad) 16%,transparent);color:var(--bad)}
+.p-warn{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn)}
+.p-neu{background:var(--soft);color:var(--muted)}
+.p-novo{background:var(--c2);color:#1b1b1b}
+label.campo{display:grid;gap:4px;font-size:13px;color:var(--muted);font-weight:600}
+.in{width:100%;min-height:44px;padding:9px 12px;border:1.5px solid var(--line);border-radius:12px;background:var(--card);font-size:16px}
+.in:focus{outline:none;border-color:var(--c1);box-shadow:0 0 0 3px color-mix(in srgb,var(--c1) 22%,transparent)}
+.din{position:relative}.din::before{content:"R$";position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:14px;color:var(--muted)}.din .in{padding-left:34px}
+textarea.in{min-height:90px;resize:vertical}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;padding:8px 16px;border-radius:14px;border:0;background:var(--c1);color:#fff;font-weight:700;cursor:pointer}
+.btn.sec{background:var(--soft);color:var(--c1)}
+.btn.perigo{background:color-mix(in srgb,var(--bad) 14%,transparent);color:var(--bad)}
+.btn.mini{min-height:36px;padding:4px 10px;font-size:14px;border-radius:10px}
+.ic{width:44px;height:44px;flex:none;border:0;border-radius:12px;background:transparent;color:var(--muted);font-size:20px;cursor:pointer}
+.ic:hover{background:var(--soft)}
+.botoes{display:flex;flex-wrap:wrap;gap:8px}
+.chk{width:26px;height:26px;accent-color:var(--c1);flex:none}
+.feito{text-decoration:line-through;opacity:.6}
+:focus-visible{outline:3px solid var(--c2);outline-offset:2px}
+.vazio{text-align:center;padding:18px;color:var(--muted)}
+.alerta{display:flex;gap:10px;align-items:flex-start;background:color-mix(in srgb,var(--bad) 12%,var(--card));color:var(--bad);border-radius:14px;padding:12px 14px;font-weight:600}
+.ok-msg{background:color-mix(in srgb,var(--ok) 12%,var(--card));color:var(--ok)}
+</style>
+<main id="tela"></main>
+
+<style>
+.rodape{text-align:center;color:var(--muted);font-size:13px;padding:18px 12px 26px}
+nav.abas{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(6,minmax(0,1fr));padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20}
+nav.abas button{border:0;background:none;display:grid;justify-items:center;gap:1px;font-size:11px;font-weight:700;color:var(--muted);padding:6px 0;min-height:52px;cursor:pointer;position:relative;border-radius:12px}
+nav.abas i{font-size:23px}
+nav.abas button[aria-current=page]{color:var(--c1);background:var(--soft)}
+nav.abas .bolha{position:absolute;top:2px;right:calc(50% - 22px);background:var(--c2);color:#1b1b1b;font-size:10px;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 4px}
+@media(min-width:700px){nav.abas{left:50%;transform:translateX(-50%);bottom:12px;max-width:640px;border-radius:22px;border:1px solid var(--line);box-shadow:0 10px 30px -12px rgba(0,0,0,.3)}nav.abas button{font-size:12px}}
+.modal-fundo{position:fixed;inset:0;background:rgba(10,15,20,.5);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.modal{background:var(--card);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:24px 24px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));display:grid;gap:12px}
+@media(min-width:700px){.modal-fundo{align-items:center}.modal{border-radius:24px}}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--card);padding:10px 16px;border-radius:14px;font-weight:600;z-index:50;max-width:90vw;text-align:center}
+</style>
+<footer class="rodape">Desenvolvido por Raphaella Cangane</footer>
+<nav class="abas" id="abas" aria-label="Abas do aplicativo"></nav>
+<div id="modal"></div>
+<div id="toast" class="toast" hidden></div>
+
+<style>
+.dias{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 8px;margin:0 -4px}
+.dias button{scroll-snap-align:start;flex:none;border:0;border-radius:16px;padding:8px 12px;min-width:74px;background:var(--card);cursor:pointer;display:grid;gap:0;text-align:left;border-bottom:4px solid var(--cor)}
+.dias button b{font-family:Outfit;font-size:15px}.dias button span{font-size:12px;color:var(--muted)}
+.dias button[aria-pressed=true]{background:var(--cor);color:#fff}.dias button[aria-pressed=true] span{color:#fff;opacity:.9}
+.mom{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:8px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.mom>i{font-size:22px;color:var(--c1);background:var(--soft);width:40px;height:40px;border-radius:12px;display:grid;place-items:center}
+.mom .rot{font-size:13px;font-weight:700;color:var(--muted);margin-bottom:4px}
+.recchip{display:flex;align-items:center;gap:6px;margin-top:6px;background:color-mix(in srgb,var(--c2) 22%,var(--card));border-radius:10px;padding:4px 4px 4px 10px;font-size:14px;font-weight:600}
+.filtros{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.filtros button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:6px 14px;min-height:40px;font-weight:700;font-size:14px;cursor:pointer}
+.filtros button[aria-pressed=true]{background:var(--c1);border-color:var(--c1);color:#fff}
+.rec{border:1.5px solid var(--line);border-radius:18px;padding:14px;display:grid;gap:8px;background:var(--card)}
+.rec.fav{border-color:var(--c2);box-shadow:0 0 0 2px color-mix(in srgb,var(--c2) 35%,transparent)}
+.rec.desc{opacity:.55}
+.rec h3{font-size:17px}
+.rec .acoes{display:flex;gap:6px;flex-wrap:wrap}
+.tog{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--line);border-radius:12px;padding:6px 10px;min-height:40px;font-size:14px;font-weight:700;cursor:pointer;background:var(--card)}
+.tog input{position:absolute;opacity:0;pointer-events:none}
+.tog:has(input:checked){background:var(--c1);border-color:var(--c1);color:#fff}
+.tog:has(input:focus-visible){outline:3px solid var(--c2)}
+.cidade-tit{display:flex;align-items:center;gap:8px;font-family:Outfit;font-weight:700;font-size:19px;margin:6px 2px 0}
+.cidade-tit::before{content:"";width:12px;height:12px;border-radius:4px;background:var(--cor)}
+.login{min-height:70vh;display:grid;place-items:center}
+.login .card{max-width:420px;width:100%;display:grid;gap:14px;text-align:center}
+</style>
+
+<script>
+{
+/* ============ CONFIGURAÇÃO ============
+   Depois de criar o projeto no Supabase, troque o valor abaixo pelo endereço dele,
+   por exemplo: "https://abcdefghijkl.supabase.co". Vazio = modo demonstração. */
+const SUPABASE_URL = "https://ghriygmhcuujaslmfjfw.supabase.co";
+/* ===================================== */
+
+const DEMO = !SUPABASE_URL;
+const URL_APP = SUPABASE_URL ? SUPABASE_URL.replace(/\/$/, "") + "/functions/v1/app" : "";
+const RECS_INICIAIS = [{"cidade": "Montevidéu", "nome": "Parque Rodó", "categoria": "parque", "descricao": "Pedalinho, roda-gigante, biblioteca infantil num castelo medieval e feira no domingo de manhã. Meio dia barato colado na rambla.", "custo_aproximado": "Brinquedos R$ 15 a R$ 25 cada", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/montevideu/passeios-imperdiveis-em-uma-viagem-em-familia-em-montevideu/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Montevidéu", "nome": "Museo del Fútbol no Estádio Centenário", "categoria": "passeio", "descricao": "Taças, camisas históricas, Maracanazo de 1950 e subida à torre com vista panorâmica.", "custo_aproximado": "R$ 12 a R$ 20", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/montevideu/o-que-fazer-com-criancas-em-montevideu/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Montevidéu", "nome": "Espacio Ciencia (LATU)", "categoria": "criancas", "descricao": "Museu interativo de ciência, bom plano B para dia de chuva ou calor forte.", "custo_aproximado": "Consultar perto da viagem", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/montevideu/3-passeios-para-fazer-com-criancas-em-montevideu/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "Las Charruitas", "categoria": "lanchonete", "descricao": "Empanadas feitas na hora na Península, citada entre comer bem e gastar menos.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://cafeviagem.com/onde-comer-bem-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "Bar Arocena", "categoria": "lanchonete", "descricao": "Chivito famoso com bom custo-benefício perto do Enjoy Casino.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://cafeviagem.com/onde-comer-bem-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "Atrevida Pizzaria", "categoria": "restaurante", "descricao": "Pizzaria clássica perto do farol, lugar de famílias. Jantar seguro com criança.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://cafeviagem.com/onde-comer-bem-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "ÁRTICO no Porto", "categoria": "restaurante", "descricao": "Frutos do mar com excelente custo-benefício e vista no porto.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://cafeviagem.com/onde-comer-bem-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Punta del Este", "nome": "Menu ejecutivo no almoço em Maldonado", "categoria": "restaurante", "descricao": "Combinado com entrada, prato e sobremesa em restaurantes simples. Truque clássico de viajante econômico.", "custo_aproximado": "R$ 50 a R$ 83", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/punta-del-este/como-economizar-muito-em-punta-del-este/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Colonia", "nome": "Los Farolitos", "categoria": "lanchonete", "descricao": "Chivito barato onde os moradores almoçam, na Av. General Flores.", "custo_aproximado": "Poucos dólares", "custo_por_pessoa_brl": null, "fonte_url": "https://www.uruguaytourism.org/colonia-del-sacramento-restaurants/", "fonte_tipo": "google", "data_pesquisa": "2026-12-14"}, {"cidade": "Colonia", "nome": "Parrillada El Portón", "categoria": "restaurante", "descricao": "Parrilla uruguaia familiar, sem teatro turístico. Pedir tira de asado.", "custo_aproximado": "Familiar", "custo_por_pessoa_brl": null, "fonte_url": "https://www.uruguaytourism.org/colonia-del-sacramento-restaurants/", "fonte_tipo": "google", "data_pesquisa": "2026-12-14"}, {"cidade": "Colonia", "nome": "Farol de Colonia", "categoria": "passeio", "descricao": "Subida com vista do bairro histórico e do rio. Chegar antes das 10h ajuda nas fotos sem multidão.", "custo_aproximado": "R$ 14 a R$ 22", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasdouruguai.com.br/dicas/colonia-del-sacramento-no-uruguai/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Colonia", "nome": "Bicicleta pela estrada costeira", "categoria": "passeio", "descricao": "Pedalar margeando o Rio da Prata até as praias de água doce.", "custo_aproximado": "Aluguel a consultar", "custo_por_pessoa_brl": null, "fonte_url": "https://expresso222.com.br/turismo/colonia-do-sacramento-onde-ficar-e-comer-na-cidade-mais-charmosa-do-uruguai/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Museo Participativo de Ciencias Prohibido No Tocar", "categoria": "criancas", "descricao": "Museu onde tudo pode e deve ser tocado. Um dos mais recomendados para criança de 11 anos.", "custo_aproximado": "Consultar perto da viagem", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasargentina.com/buenos-aires/o-que-fazer-com-criancas-em-buenos-aires/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Planetário Galileo Galilei", "categoria": "gratuita", "descricao": "Formato de nave espacial em Palermo. Área externa com lago e meteorito é gratuita.", "custo_aproximado": "Área externa grátis", "custo_por_pessoa_brl": 0, "fonte_url": "https://dicasargentina.com/buenos-aires/3-passeios-para-fazer-com-criancas-em-buenos-aires/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Reserva Ecológica Costanera Sur", "categoria": "parque", "descricao": "Parque enorme e gratuito ao lado de Puerto Madero, trilhas planas para correr e andar de bicicleta.", "custo_aproximado": "Grátis", "custo_por_pessoa_brl": 0, "fonte_url": "https://dicasargentina.com/buenos-aires/buenos-aires-com-crianca-roteiro/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Plaza Inmigrantes de Armenia", "categoria": "criancas", "descricao": "Parquinho temático de navio pirata em Palermo, recomendado por mãe brasileira.", "custo_aproximado": "Grátis", "custo_por_pessoa_brl": 0, "fonte_url": "https://www.instagram.com/reel/DYvGwychOVX/", "fonte_tipo": "instagram", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Cadore", "categoria": "sorveteria", "descricao": "Sorveteria desde 1957. Pedir dulce de leche granizado e dividir o quarto de quilo.", "custo_aproximado": "Quarto cerca de R$ 33", "custo_por_pessoa_brl": null, "fonte_url": "https://gasparottoviajes.com/blog/sorvete-argentino-melhores-heladerias-buenos-aires/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Rapanui", "categoria": "sorveteria", "descricao": "Sorvete e chocolate na Recoleta e em Palermo, dulce de leche granizado muito recomendado.", "custo_aproximado": "Consultar perto da viagem", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasargentina.com/buenos-aires/buenos-aires-com-crianca-roteiro/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "El Sanjuanino", "categoria": "lanchonete", "descricao": "Empanadas baratas na Recoleta, prato que criança brasileira costuma amar.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://dicasargentina.com/buenos-aires/o-que-fazer-com-criancas-em-buenos-aires/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "La Cocina", "categoria": "lanchonete", "descricao": "Empanadas em Palermo, a de humita é famosa entre moradores.", "custo_aproximado": "Econômico", "custo_por_pessoa_brl": null, "fonte_url": "https://asklocals.com/Argentina/Buenos-Aires/3sba/Best-Food-In-Buenos-Aires-2026", "fonte_tipo": "google", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Feria de Mataderos", "categoria": "passeio", "descricao": "Feira regional aos domingos com locro, humita e choripán. Levar dinheiro vivo.", "custo_aproximado": "Choripán a partir de cerca de US$ 4", "custo_por_pessoa_brl": null, "fonte_url": "https://asklocals.com/Argentina/Buenos-Aires/3sba/Best-Food-In-Buenos-Aires-2026", "fonte_tipo": "google", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "Temaikèn", "categoria": "passeio", "descricao": "Bioparque em Escobar. Comprar ingresso online antes e já resolver o transporte de ida e volta.", "custo_aproximado": "Consultar perto da viagem", "custo_por_pessoa_brl": null, "fonte_url": "https://mylittlebuenosaires.com/blog/buenos-aires-com-criancas-passeios-parques-e-dicas/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}, {"cidade": "Buenos Aires", "nome": "República de los Niños", "categoria": "criancas", "descricao": "Entrada gratuita em La Plata, levar piquenique e chegar cedo para trem e barco.", "custo_aproximado": "Entrada grátis", "custo_por_pessoa_brl": 0, "fonte_url": "https://aguiarbuenosaires.com/republica-de-los-ninos/", "fonte_tipo": "blog", "data_pesquisa": "2026-12-14"}];
+
+const CIDADES = {
+  mvd: { nome: "Montevidéu", c1: "#1f5f8b", c2: "#f2b134" },
+  pde: { nome: "Punta del Este", c1: "#0d7c86", c2: "#f08a4b" },
+  col: { nome: "Colonia", c1: "#9a4f2c", c2: "#5f9b5b" },
+  bsas: { nome: "Buenos Aires", c1: "#3c6fb0", c2: "#9b6fd0" },
+};
+const KEY_DA_CIDADE = { "Montevidéu": "mvd", "Punta del Este": "pde", "Colonia": "col", "Buenos Aires": "bsas" };
+const CATS = {
+  passeio: { n: "Passeio", i: "ti-map-pin" }, restaurante: { n: "Restaurante", i: "ti-tools-kitchen-2" },
+  cafe: { n: "Café", i: "ti-coffee" }, lanchonete: { n: "Lanchonete", i: "ti-burger" },
+  sorveteria: { n: "Sorveteria e doceria", i: "ti-ice-cream" }, criancas: { n: "Para crianças", i: "ti-mood-kid" },
+  gratuita: { n: "Gratuita", i: "ti-gift" }, parque: { n: "Parque", i: "ti-trees" },
+  noite: { n: "Noite e shows", i: "ti-moon-stars" }, outro: { n: "Outro", i: "ti-sparkles" },
+};
+const DIA_CATS = ["passeio", "parque", "gratuita", "criancas", "outro"];
+const MOMENTOS = [
+  { k: "manha", n: "Manhã", i: "ti-sun", cats: DIA_CATS },
+  { k: "almoco", n: "Almoço", i: "ti-tools-kitchen-2", cats: ["restaurante", "lanchonete", "outro"] },
+  { k: "tarde", n: "Tarde", i: "ti-map-2", cats: DIA_CATS },
+  { k: "cafe", n: "Café da tarde", i: "ti-coffee", cats: ["cafe", "lanchonete", "sorveteria", "outro"] },
+  { k: "jantar", n: "Jantar", i: "ti-salad", cats: ["restaurante", "lanchonete", "outro"] },
+  { k: "noite", n: "Noite", i: "ti-moon", cats: ["noite", "restaurante", "passeio", "outro"] },
+];
+const ABAS = [
+  { k: "resumo", n: "Resumo", i: "ti-home" }, { k: "poupanca", n: "Poupança", i: "ti-pig-money" },
+  { k: "orcamento", n: "Orçamento", i: "ti-wallet" }, { k: "cronograma", n: "Cronograma", i: "ti-calendar-event" },
+  { k: "roteiro", n: "Roteiro", i: "ti-route" }, { k: "recs", n: "Dicas", i: "ti-star" },
+];
+const INICIO = new Date(2028, 2, 7, 0, 0, 0);
+const ETAPAS = [
+  { t: "Chegada em Montevidéu", d: "2028-03-07", c: "mvd" }, { t: "Chegada em Punta del Este", d: "2028-03-10", c: "pde" },
+  { t: "Chegada em Colonia", d: "2028-03-13", c: "col" }, { t: "Chegada em Buenos Aires", d: "2028-03-14", c: "bsas" },
+  { t: "Volta para casa", d: "2028-03-26", c: "bsas" },
+];
+
+/* ---------- Valores originais da viagem ---------- */
+function padroes() {
+  const L = [];
+  const add = (colecao, id, dados) => L.push({ colecao, id, dados });
+  add("config", "geral", { presentes: 0, teto: 15000, aeroporto: "" });
+  ["2027-08", "2027-09", "2027-10", "2027-11", "2027-12", "2028-01", "2028-02", "2028-03"]
+    .forEach(m => add("meses", m, { mes: m, guardado: 0 }));
+  [["passagens", "Passagens", 4800], ["airbnb", "Airbnb no Uruguai", 1600], ["ferry", "Ferry", 600],
+   ["alimentacao", "Alimentação", 3200], ["passeios", "Passeios e noite romântica", 1700],
+   ["transporte", "Transporte local, deslocamento ao aeroporto e estacionamento", 1500],
+   ["seguro", "Seguro e imprevistos", 800]].forEach(([id, nome, alvo], i) => add("orcamento", id, { nome, alvo, ordem: i }));
+  [["docs", "Verificar documentos dos três", "2027-06-15", "meados de 2027"],
+   ["presentes", "Registrar os presentes de casamento", "2027-07-31", "jul/2027"],
+   ["guardar", "Começar a guardar", "2027-08-05", "ago/2027"],
+   ["monitorar", "Monitorar preços das passagens", "2027-10-01", "out a nov/2027"],
+   ["comprar", "Comprar as passagens", "2027-12-15", "dez/2027 a jan/2028"],
+   ["airbnb", "Reservar os Airbnbs", "2028-01-15", "jan/2028"],
+   ["ferry", "Reservar o ferry Colonia a Buenos Aires", "2028-01-15", "jan/2028"],
+   ["tia", "Combinar a estadia com a tia", "2028-02-05", "fev/2028"],
+   ["seguro", "Contratar o seguro viagem", "2028-02-10", "fev/2028"],
+   ["escola", "Avisar a escola da criança", "2028-02-10", "fev/2028"],
+   ["estac", "Reservar o estacionamento do aeroporto", "2028-02-20", "fev/2028"],
+   ["temaiken", "Comprar entradas do Temaikèn", "2028-02-20", "fev/2028"],
+   ["cambio", "Fazer o câmbio", "2028-03-01", "início de mar/2028"],
+   ["malas", "Arrumar as malas", "2028-03-04", "início de mar/2028"]]
+    .forEach(([id, titulo, data, periodo]) => add("tarefas", id, { titulo, data, periodo, feito: false }));
+  const D = [
+    ["mvd", "Chegada em Montevidéu", "Carro próprio até o aeroporto (estacionamento privado) e avião até Montevidéu", { manha: "Saída de Caçador de carro até o aeroporto", tarde: "Voo para Montevidéu", noite: "Check-in no Airbnb e descanso" }],
+    ["mvd", "Ciudad Vieja e Mercado del Puerto", "A pé e ônibus urbano", { manha: "Ciudad Vieja: Plaza Independencia e Peatonal Sarandí", almoco: "Mercado del Puerto", tarde: "Teatro Solís e Rambla Sur" }],
+    ["mvd", "Rambla e letreiro", "Ônibus urbano ou táxi", { manha: "Passeio pela rambla", tarde: "Letreiro de Montevidéu na Playa Pocitos" }],
+    ["pde", "Chegada em Punta del Este", "Ônibus de Montevidéu a Punta del Este", { manha: "Ônibus para Punta del Este", tarde: "Playa Mansa" }],
+    ["pde", "Playa Brava e península", "A pé e ônibus local", { manha: "A mão na areia na Playa Brava", tarde: "Península: porto e farol" }],
+    ["pde", "Casapueblo", "Ônibus local ou táxi até a Casapueblo", { tarde: "Museu da Casapueblo", noite: "Cerimônia do Sol no pôr do sol" }],
+    ["col", "Colonia del Sacramento", "Ônibus de Punta del Este a Colonia", { manha: "Ônibus para Colonia", tarde: "Bairro histórico e farol", noite: "Pôr do sol no rio" }],
+    ["bsas", "Chegada em Buenos Aires", "Ferry só de ida Colonia a Buenos Aires", { manha: "Ferry para Buenos Aires", tarde: "Chegada na casa da tia e descanso" }],
+    ["bsas", "City tour", "Metrô, ônibus ou excursão", { manha: "Plaza de Mayo, Casa Rosada e Obelisco", tarde: "La Boca e Caminito" }],
+    ["bsas", "Temaikèn", "Trem ou excursão até Escobar", { manha: "Temaikèn (Escobar)", tarde: "Temaikèn (Escobar)" }],
+    ["bsas", "Dia livre de descanso", "", {}],
+    ["bsas", "Ecoparque e Jardim Japonês", "Metrô e ônibus", { manha: "Ecoparque", tarde: "Jardim Japonês" }],
+    ["bsas", "Feira de San Telmo", "Metrô ou ônibus", { manha: "Feira de San Telmo" }],
+    ["bsas", "Dia livre de descanso", "", {}],
+    ["bsas", "República de los Niños e Museu de La Plata", "Trem ou excursão até La Plata", { manha: "República de los Niños", tarde: "Museu de La Plata" }],
+    ["bsas", "Dia livre de descanso", "", {}],
+    ["bsas", "Noite romântica com tango", "Táxi ou aplicativo à noite", { noite: "Jantar e show de tango (criança com a tia)" }],
+    ["bsas", "Dia livre de descanso", "", {}],
+    ["bsas", "Dia livre e malas", "", { tarde: "Arrumar as malas" }],
+    ["bsas", "Volta para casa", "Avião de volta e carro até Caçador", { manha: "Voo de volta", tarde: "Carro do aeroporto até Caçador" }],
+  ];
+  D.forEach(([cidade, titulo, transporte, m], i) => {
+    const data = isoLocal(new Date(2028, 2, 7 + i));
+    const momentos = {};
+    MOMENTOS.forEach(x => momentos[x.k] = { texto: m[x.k] || "", feito: false, rec: null });
+    add("dias", String(i + 1).padStart(2, "0"), { n: i + 1, data, cidade, titulo, transporte, momentos });
+  });
+  return L;
+}
+
+/* ---------- Utilidades ---------- */
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const BRL = new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" });
+const brl = v => BRL.format(Number(v) || 0);
+const num2 = v => (Number(v) || 0) ? Number(v).toLocaleString("pt-BR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "";
+function lerValor(s) {
+  s = String(s ?? "").replace(/[^\d,.-]/g, "");
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  const n = Number(s); return Number.isFinite(n) ? n : 0;
+}
+function isoLocal(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+function dataLocal(iso) { const [y, m, d] = String(iso).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); }
+function hoje0() { const d = new Date(); d.setHours(0, 0, 0, 0); return d; }
+const diasAte = iso => Math.round((dataLocal(iso) - hoje0()) / 86400000);
+const dBR = iso => iso ? dataLocal(iso).toLocaleDateString("pt-BR") : "";
+const SEMANA = ["dom", "seg", "ter", "qua", "qui", "sex", "sáb"];
+const MESES = ["jan", "fev", "mar", "abr", "mai", "jun", "jul", "ago", "set", "out", "nov", "dez"];
+const mesLabel = m => { const [y, mm] = m.split("-").map(Number); return MESES[mm - 1] + "/" + y; };
+function faltaTxt(n) { return n > 1 ? `faltam ${n} dias` : n === 1 ? "amanhã" : n === 0 ? "hoje" : `há ${-n} dia${n < -1 ? "s" : ""}`; }
+function setPath(o, path, v) { const p = path.split("."); let x = o; for (let i = 0; i < p.length - 1; i++) x = x[p[i]] ??= {}; x[p[p.length - 1]] = v; }
+function novoId() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+function lsGet(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }
+function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.hidden = false; clearTimeout(toast.t); toast.t = setTimeout(() => t.hidden = true, 2800); }
+
+/* ---------- Estado ---------- */
+const S = {
+  itens: { config: {}, meses: {}, depositos: {}, orcamento: {}, lancamentos: {}, tarefas: {}, dias: {} },
+  recs: [], envios: [],
+  ui: lsGet("v28_ui", { aba: "resumo", dia: "01", fCidade: "todas", fCat: "todas", fStatus: "ativas", abertos: {} }),
+  codigo: lsGet("v28_codigo", ""), sync: "ok", carregado: false, ultimoLoad: 0, novosSessao: new Set(),
+};
+const lista = col => Object.entries(S.itens[col]).map(([id, d]) => ({ id, ...d }));
+const cfg = () => S.itens.config.geral || { presentes: 0, teto: 15000, aeroporto: "" };
+function salvarUI() { const { abertos, ...r } = S.ui; lsSet("v28_ui", { ...r, abertos }); }
+
+/* ---------- API (Supabase ou demonstração) ---------- */
+async function api(acao, dados = {}) {
+  if (DEMO) return demoApi(acao, dados);
+  const r = await fetch(URL_APP, {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Codigo-Familia": S.codigo },
+    body: JSON.stringify({ acao, ...dados }),
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) { const e = new Error(j.erro || "Erro " + r.status); e.status = r.status; throw e; }
+  return j;
+}
+
+function normTxt(s) { return String(s ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/\s+/g, " ").trim(); }
+const CID_SIN = { "montevideu": "Montevidéu", "montevideo": "Montevidéu", "punta del este": "Punta del Este", "punta": "Punta del Este", "casapueblo": "Punta del Este", "maldonado": "Punta del Este", "colonia": "Colonia", "colonia del sacramento": "Colonia", "colonia do sacramento": "Colonia", "buenos aires": "Buenos Aires", "caba": "Buenos Aires", "escobar": "Buenos Aires", "la plata": "Buenos Aires" };
+const CAT_SIN = { "crianca": "criancas", "infantil": "criancas", "kids": "criancas", "sorvete": "sorveteria", "doceria": "sorveteria", "gratis": "gratuita", "gratuito": "gratuita", "passeio noturno": "noite", "show": "noite", "bar": "noite", "cafeteria": "cafe" };
+
+function demoDB() {
+  let db = lsGet("v28_demo", null);
+  if (!db) {
+    db = { itens: [], recs: [], envios: [] };
+    demoInserir(db, RECS_INICIAIS, "muse");
+    db.recs.forEach(r => r.novo = true);
+    lsSet("v28_demo", db);
+  }
+  return db;
+}
+function demoInserir(db, lst, origem) {
+  if (!Array.isArray(lst)) throw Object.assign(new Error("Envie um objeto com a lista no campo recomendacoes."), { status: 400 });
+  if (lst.length > 50) throw Object.assign(new Error("Máximo de 50 recomendações por envio."), { status: 400 });
+  const res = { recebidas: lst.length, novas: 0, atualizadas: 0, ignoradas: 0, erros: [], avisos: [] };
+  const vistos = new Set();
+  lst.forEach((r, i) => {
+    const nome = String(r?.nome ?? "").trim(); const cidade = CID_SIN[normTxt(r?.cidade)];
+    if (!nome) return res.erros.push({ item: i, motivo: "nome ausente" });
+    if (!cidade) return res.erros.push({ item: i, nome, motivo: "cidade fora da lista: " + (r?.cidade ?? "") });
+    let cat = normTxt(r?.categoria); cat = CAT_SIN[cat] || cat;
+    if (!CATS[cat]) { res.avisos.push({ item: i, nome, motivo: "sem categoria, gravada como outro" }); cat = "outro"; }
+    const chave = normTxt(cidade) + "|" + normTxt(nome);
+    if (vistos.has(chave)) return res.ignoradas++;
+    vistos.add(chave);
+    const url = /^https:\/\//i.test(r?.fonte_url || "") ? r.fonte_url : null;
+    const v = { categoria: cat, descricao: String(r?.descricao ?? ""), custo_aproximado: r?.custo_aproximado || "Sem informação",
+      custo_por_pessoa_brl: Number.isFinite(Number(r?.custo_por_pessoa_brl)) && r?.custo_por_pessoa_brl !== null && r?.custo_por_pessoa_brl !== "" ? Number(r.custo_por_pessoa_brl) : null,
+      fonte_url: url, fonte_tipo: ["blog", "instagram", "tiktok", "google"].includes(normTxt(r?.fonte_tipo)) ? normTxt(r.fonte_tipo) : null,
+      data_pesquisa: /^\d{4}-\d{2}-\d{2}$/.test(r?.data_pesquisa || "") ? r.data_pesquisa : isoLocal(new Date()) };
+    const ex = db.recs.find(x => x.chave === chave);
+    if (!ex) { db.recs.push({ id: novoId(), chave, cidade, nome, ...v, novo: true, quero_visitar: false, ja_fui: false, descartada: false, excluida: false, editados: [], origem }); res.novas++; }
+    else if (ex.excluida) res.ignoradas++;
+    else { Object.keys(v).forEach(k => { if (!ex.editados.includes(k)) ex[k] = v[k]; }); res.atualizadas++; }
+  });
+  db.envios.unshift({ recebido_em: new Date().toISOString(), origem, ...res }); db.envios = db.envios.slice(0, 10);
+  return res;
+}
+async function demoApi(acao, d) {
+  const db = demoDB(); let out = { ok: true };
+  if (acao === "carregar") out = { itens: db.itens, recomendacoes: db.recs.filter(r => !r.excluida), envios: db.envios };
+  else if (acao === "salvar") { const i = db.itens.findIndex(x => x.colecao === d.colecao && x.id === d.id); const row = { colecao: d.colecao, id: d.id, dados: d.dados }; i >= 0 ? db.itens[i] = row : db.itens.push(row); }
+  else if (acao === "excluir") db.itens = db.itens.filter(x => !(x.colecao === d.colecao && x.id === d.id));
+  else if (acao === "restaurar") db.itens = d.itens.map(x => ({ ...x }));
+  else if (acao === "rec_editar") { const r = db.recs.find(x => x.id === d.id); if (r) for (const [k, v] of Object.entries(d.campos)) { r[k] = v; if (!["quero_visitar", "ja_fui", "descartada"].includes(k) && !r.editados.includes(k)) r.editados.push(k); } }
+  else if (acao === "rec_excluir") { const r = db.recs.find(x => x.id === d.id); if (r) { r.excluida = true; r.novo = false; } }
+  else if (acao === "rec_vistas") db.recs.forEach(r => r.novo = false);
+  else if (acao === "importar") out = demoInserir(db, d.recomendacoes, "colado");
+  lsSet("v28_demo", db);
+  return JSON.parse(JSON.stringify(out));
+}
+
+/* ---------- Gravação automática com fila offline ---------- */
+let pend = lsGet("v28_pendentes", {});
+let tFlush = null, flushing = false;
+function marcarSync(s) { S.sync = s; const el = $("#sync"); if (el) el.outerHTML = syncHTML(); }
+function enfileirar(acao, colecao, id) {
+  pend[colecao + "|" + id] = acao === "salvar" ? { acao, colecao, id, dados: S.itens[colecao][id] } : { acao, colecao, id };
+  lsSet("v28_pendentes", pend); marcarSync("salvando");
+  clearTimeout(tFlush); tFlush = setTimeout(enviarPendentes, 800);
+}
+async function enviarPendentes() {
+  if (flushing) return; flushing = true;
+  try {
+    for (const [k, p] of Object.entries(pend)) {
+      await api(p.acao, p.acao === "salvar" ? { colecao: p.colecao, id: p.id, dados: p.dados } : { colecao: p.colecao, id: p.id });
+      if (pend[k] === p) delete pend[k];
+      lsSet("v28_pendentes", pend);
+    }
+    marcarSync("ok");
+  } catch (e) {
+    if (e.status === 401) return sairPorCodigo();
+    marcarSync("offline");
+  } finally { flushing = false; if (Object.keys(pend).length && S.sync === "ok") enviarPendentes(); }
+}
+window.addEventListener("online", enviarPendentes);
+
+/* ---------- Carregar ---------- */
+async function carregar(silencioso) {
+  try {
+    if (!silencioso) marcarSync("salvando");
+    const r = await api("carregar");
+    if (!r.itens.length && !Object.keys(pend).length) {
+      const P = padroes(); await api("restaurar", { itens: P }); r.itens = P;
+    }
+    const novo = { config: {}, meses: {}, depositos: {}, orcamento: {}, lancamentos: {}, tarefas: {}, dias: {} };
+    r.itens.forEach(x => { if (novo[x.colecao]) novo[x.colecao][x.id] = x.dados; });
+    for (const p of Object.values(pend)) { if (p.acao === "salvar") novo[p.colecao][p.id] = p.dados; else delete novo[p.colecao][p.id]; }
+    S.itens = novo; S.recs = r.recomendacoes || []; S.envios = r.envios || [];
+    S.carregado = true; S.ultimoLoad = Date.now();
+    if (S.ui.aba === "recs") { const nv = S.recs.filter(x => x.novo); if (nv.length) { nv.forEach(x => { S.novosSessao.add(x.id); x.novo = false; }); api("rec_vistas").catch(() => {}); } }
+    marcarSync(Object.keys(pend).length ? "salvando" : "ok");
+    if (Object.keys(pend).length) enviarPendentes();
+    render();
+  } catch (e) {
+    if (e.status === 401) return sairPorCodigo("Código da família inválido.");
+    if (e.status === 429) return telaLogin("Muitas tentativas erradas. Aguarde alguns minutos e tente de novo.");
+    marcarSync("offline");
+    if (!S.carregado) $("#tela").innerHTML = `<div class="card vazio"><i class="ti ti-wifi-off" style="font-size:40px"></i><p>Não foi possível carregar os dados. Confira a internet e tente de novo.</p><button class="btn" data-act="recarregar"><i class="ti ti-refresh"></i>Tentar de novo</button></div>`;
+  }
+}
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible" && S.carregado && Date.now() - S.ultimoLoad > 30000) carregar(true); });
+
+function sairPorCodigo(msg) { S.codigo = ""; lsSet("v28_codigo", ""); telaLogin(msg || "Digite o código da família."); }
+function telaLogin(msg) {
+  aplicarTema("mvd"); $("#abas").hidden = true;
+  $("#hero").innerHTML = heroSVG("mvd") + `<div class="faixa"><div><h1>Nossa viagem 2028</h1><div class="sub">Uruguai e Buenos Aires</div></div></div>`;
+  $("#tela").innerHTML = `<div class="login"><form class="card" id="form-login">
+    <i class="ti ti-lock-heart" style="font-size:44px;color:var(--c1)"></i>
+    <h2 style="justify-content:center">Código da família</h2>
+    <p class="muted">Digite o código combinado. Ele fica salvo neste aparelho.</p>
+    <input class="in" id="in-codigo" type="password" autocomplete="current-password" aria-label="Código da família" required>
+    <p class="muted" style="color:var(--bad)">${esc(msg || "")}</p>
+    <button class="btn" type="submit"><i class="ti ti-login-2"></i>Entrar</button></form></div>`;
+}
+
+/* ---------- Tema e cabeçalho ---------- */
+function aplicarTema(c) {
+  const t = CIDADES[c] || CIDADES.mvd;
+  document.documentElement.style.setProperty("--c1", t.c1);
+  document.documentElement.style.setProperty("--c2", t.c2);
+  const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = t.c1;
+}
+function cidadeDoMomento() {
+  if (S.ui.aba === "roteiro") return (S.itens.dias[S.ui.dia] || {}).cidade || "mvd";
+  if (S.ui.aba === "recs" && S.ui.fCidade !== "todas") return S.ui.fCidade;
+  const hj = isoLocal(new Date());
+  const prox = lista("dias").sort((a, b) => a.n - b.n).find(d => d.data >= hj);
+  return prox ? prox.cidade : "bsas";
+}
+function syncHTML() {
+  if (DEMO) return `<span class="sync" id="sync"><i class="ti ti-device-mobile"></i>Neste aparelho</span>`;
+  const m = { ok: ["ti-cloud-check", "Salvo"], salvando: ["ti-cloud-up", "Salvando"], offline: ["ti-cloud-off", "Sem conexão, guardado no aparelho"] }[S.sync];
+  return `<span class="sync" id="sync"><i class="ti ${m[0]}"></i>${m[1]}</span>`;
+}
+function heroSVG(c) {
+  const base = `<svg viewBox="0 0 400 170" preserveAspectRatio="xMidYMax slice" aria-hidden="true">`;
+  if (c === "pde") return base + `<rect width="400" height="170" fill="#ffd2a8"/><circle cx="300" cy="112" r="46" fill="#ff8a48"/><circle cx="300" cy="112" r="30" fill="#ffb066"/>
+    <rect y="108" width="400" height="30" fill="#1b8d99"/><path d="M0 116 Q50 110 100 116 T200 116 T300 116 T400 116" stroke="#7fd0d6" stroke-width="2" fill="none"/>
+    <path d="M0 132 Q100 122 200 132 T400 130 V170 H0Z" fill="#f2d7a2"/>
+    <g fill="#ece6dc" stroke="#c9bfae" stroke-width="1.5"><rect x="132" y="96" width="17" height="48" rx="8"/><rect x="156" y="78" width="18" height="66" rx="9"/><rect x="181" y="72" width="18" height="72" rx="9"/><rect x="206" y="82" width="17" height="62" rx="8"/><rect x="229" y="104" width="22" height="40" rx="10" transform="rotate(-24 240 124)"/></g>
+    <g fill="#fff"><circle cx="70" cy="40" r="12"/><circle cx="84" cy="36" r="15"/><circle cx="100" cy="42" r="11"/></g></svg>`;
+  if (c === "col") return base + `<rect width="400" height="170" fill="#f6e3c8"/><circle cx="80" cy="46" r="22" fill="#f7c46b"/>
+    <rect y="112" width="400" height="22" fill="#6fa3b5"/>
+    <rect x="20" y="78" width="90" height="56" fill="#c56b45"/><rect x="38" y="98" width="16" height="36" fill="#6b3a26"/><rect x="70" y="92" width="22" height="18" fill="#f6e3c8"/>
+    <rect x="110" y="88" width="70" height="46" fill="#e7a35d"/><rect x="132" y="104" width="14" height="30" fill="#6b3a26"/>
+    <path d="M262 34 L284 34 L292 136 L254 136Z" fill="#fbfaf6" stroke="#c9bba5" stroke-width="1.5"/><rect x="258" y="20" width="30" height="16" fill="#3b4a52"/><path d="M256 20 L273 8 L290 20Z" fill="#9a4f2c"/>
+    <rect x="254" y="64" width="38" height="8" fill="#9a4f2c"/>
+    <circle cx="345" cy="86" r="26" fill="#5f9b5b"/><circle cx="325" cy="98" r="18" fill="#4f8a4c"/><rect x="341" y="100" width="8" height="36" fill="#6b4a33"/>
+    <path d="M0 134 H400 V170 H0Z" fill="#b8a184"/><g fill="#a48d70">${Array.from({ length: 16 }, (_, i) => `<rect x="${i * 26 + (i % 2) * 6}" y="${144 + (i % 3) * 7}" width="18" height="6" rx="3"/>`).join("")}</g></svg>`;
+  if (c === "bsas") return base + `<rect width="400" height="170" fill="#cfe2f6"/><circle cx="330" cy="40" r="18" fill="#fff3c4"/>
+    <g fill="#e9eef5"><rect x="20" y="78" width="50" height="70"/><rect x="74" y="92" width="40" height="56"/><rect x="290" y="84" width="44" height="64"/><rect x="338" y="70" width="50" height="78"/></g>
+    <path d="M192 150 L196 30 L200 16 L204 30 L208 150Z" fill="#ffffff" stroke="#b9c7d6" stroke-width="1.5"/><rect x="198" y="96" width="4" height="10" fill="#b9c7d6"/>
+    <g fill="#9b6fd0"><circle cx="110" cy="112" r="24"/><circle cx="136" cy="102" r="20"/><circle cx="270" cy="108" r="24"/><circle cx="292" cy="118" r="18"/></g>
+    <g fill="#b994e6"><circle cx="122" cy="96" r="14"/><circle cx="282" cy="96" r="14"/><circle cx="98" cy="124" r="10"/></g>
+    <rect x="118" y="120" width="6" height="30" fill="#6b4a33"/><rect x="276" y="122" width="6" height="28" fill="#6b4a33"/>
+    <path d="M0 148 H400 V170 H0Z" fill="#8fb57a"/><g fill="#b994e6" opacity=".8"><circle cx="150" cy="158" r="3"/><circle cx="240" cy="160" r="3"/><circle cx="90" cy="162" r="2.5"/><circle cx="310" cy="157" r="2.5"/></g></svg>`;
+  const letras = "MONTEVIDEO".split(""), cores = ["#e94e3d", "#f2b134", "#2f9e6e", "#3b82c4", "#e94e3d", "#9b5fc0", "#f2b134", "#2f9e6e", "#3b82c4", "#e94e3d"];
+  return base + `<rect width="400" height="170" fill="#bfe0f2"/><circle cx="62" cy="40" r="18" fill="#fff3c4"/>
+    <g fill="#9fb3c4"><rect x="250" y="70" width="34" height="52"/><rect x="340" y="80" width="40" height="42"/></g>
+    <rect x="292" y="34" width="38" height="88" fill="#7d7a98"/><rect x="300" y="20" width="22" height="16" fill="#7d7a98"/><rect x="308" y="6" width="6" height="16" fill="#7d7a98"/>
+    <g fill="#c9c6dc">${Array.from({ length: 5 }, (_, i) => `<rect x="298" y="${44 + i * 14}" width="26" height="5"/>`).join("")}</g>
+    <rect y="120" width="400" height="10" fill="#efe2c4"/><rect y="130" width="400" height="40" fill="#3d7fb0"/>
+    <path d="M0 146 Q40 140 80 146 T160 146 T240 146 T320 146 T400 146" stroke="#8cc3e6" stroke-width="2" fill="none"/>
+    ${letras.map((l, i) => `<g><rect x="${22 + i * 22}" y="${92 + (i % 2) * 2}" width="20" height="26" rx="3" fill="${cores[i]}"/><text x="${32 + i * 22}" y="${111 + (i % 2) * 2}" text-anchor="middle" font-family="Outfit,sans-serif" font-weight="800" font-size="16" fill="#fff">${l}</text></g>`).join("")}</svg>`;
+}
+function renderHero() {
+  const c = cidadeDoMomento(); aplicarTema(c);
+  document.body.dataset.cidade = c;
+  const dia = S.itens.dias[S.ui.dia];
+  const titulos = { resumo: "Nossa viagem 2028", poupanca: "Poupança", orcamento: "Orçamento", cronograma: "Cronograma", roteiro: dia ? `Dia ${dia.n} em ${CIDADES[dia.cidade].nome}` : "Roteiro", recs: "Dicas e recomendações" };
+  const n = Math.floor((INICIO - new Date()) / 86400000);
+  const sub = n > 0 ? `<span><i class="ti ti-plane-departure"></i> ${n} dias para embarcar</span>` : `<span><i class="ti ti-heart"></i> Boa viagem!</span>`;
+  $("#hero").innerHTML = heroSVG(c) + `<div class="faixa"><div><h1>${esc(titulos[S.ui.aba])}</h1><div class="sub">${sub}${syncHTML()}</div></div><button class="btn-ic" data-act="recarregar" aria-label="Atualizar dados"><i class="ti ti-refresh"></i></button></div>`;
+}
+function renderAbas() {
+  const novos = S.recs.filter(r => r.novo).length;
+  $("#abas").hidden = false;
+  $("#abas").innerHTML = ABAS.map(a => `<button data-aba="${a.k}" ${S.ui.aba === a.k ? 'aria-current="page"' : ""}><i class="ti ${a.i}"></i>${a.n}${a.k === "recs" && novos ? `<span class="bolha">${novos}</span>` : ""}</button>`).join("");
+}
+
+/* ---------- Cálculos ---------- */
+function calc() {
+  const c = cfg(); const teto = Number(c.teto) || 15000; const presentes = Number(c.presentes) || 0;
+  const meta = Math.max(0, (teto - presentes) / 8);
+  const meses = lista("meses").sort((a, b) => a.mes.localeCompare(b.mes));
+  const extras = lista("depositos").reduce((s, d) => s + (Number(d.valor) || 0), 0);
+  const somaMeses = meses.reduce((s, m) => s + (Number(m.guardado) || 0), 0);
+  const guardado = presentes + somaMeses + extras;
+  const itens = lista("orcamento").sort((a, b) => (a.ordem ?? 0) - (b.ordem ?? 0));
+  const lanc = lista("lancamentos");
+  const gastoItem = id => lanc.filter(l => l.item === id).reduce((s, l) => s + (Number(l.valor) || 0), 0);
+  const alvo = itens.reduce((s, i) => s + (Number(i.alvo) || 0), 0);
+  const gasto = itens.reduce((s, i) => s + gastoItem(i.id), 0);
+  return { teto, presentes, meta, meses, extras, somaMeses, guardado, falta: Math.max(0, teto - guardado), pct: Math.min(100, guardado / teto * 100), itens, lanc, gastoItem, alvo, gasto };
+}
+function statusMes(m, meta) {
+  const [y, mm] = m.mes.split("-").map(Number);
+  const ini = new Date(y, mm - 1, 1), fim = new Date(y, mm, 1), agora = new Date();
+  if (meta <= 0 || (Number(m.guardado) || 0) >= meta - 0.005) return ["p-ok", "ti-circle-check", "Cumprido"];
+  if (agora >= fim) return ["p-bad", "ti-alert-triangle", "Atrasado"];
+  if (agora >= ini) return ["p-warn", "ti-clock", "Este mês"];
+  return ["p-neu", "ti-calendar", "A vir"];
+}
+
+/* ---------- Telas ---------- */
+function telaResumo() {
+  const k = calc(); const c = cfg();
+  const hj = isoLocal(new Date());
+  const prox = [
+    ...lista("tarefas").filter(t => !t.feito).map(t => ({ t: t.titulo, d: t.data, i: "ti-checkbox" })),
+    ...ETAPAS.filter(e => e.d >= hj).map(e => ({ t: e.t, d: e.d, i: "ti-map-pin", c: e.c })),
+  ].sort((a, b) => a.d.localeCompare(b.d)).slice(0, 7);
+  const novos = S.recs.filter(r => r.novo).length;
+  const estouro = k.alvo > k.teto || k.gasto > k.teto;
+  return `
+  <section class="card"><h2><i class="ti ti-hourglass"></i>Contagem regressiva</h2>
+    <div class="grid4"><div class="cd"><b id="cd-d">0</b><span>dias</span></div><div class="cd"><b id="cd-h">0</b><span>horas</span></div><div class="cd"><b id="cd-m">0</b><span>min</span></div><div class="cd"><b id="cd-s">0</b><span>seg</span></div></div>
+    <p class="muted" style="margin:10px 0 0;text-align:center">até terça, 07/03/2028, quando a viagem começa</p></section>
+  ${novos ? `<button class="card" data-aba="recs" style="border:0;text-align:left;display:flex;gap:12px;align-items:center;cursor:pointer;background:color-mix(in srgb,var(--c2) 25%,var(--card))"><i class="ti ti-sparkles" style="font-size:30px;color:var(--c1)"></i><span class="cresce"><b>${novos} recomendaç${novos > 1 ? "ões novas" : "ão nova"}</b><br><span class="muted">Toque para ver e decidir juntos</span></span><i class="ti ti-chevron-right"></i></button>` : ""}
+  <section class="card"><h2><i class="ti ti-pig-money"></i>Poupança</h2>
+    <div class="barra" role="progressbar" aria-valuenow="${k.pct.toFixed(0)}" aria-valuemin="0" aria-valuemax="100"><div style="width:${k.pct}%"></div></div>
+    <p style="margin:8px 0 12px;font-weight:700">${k.pct.toFixed(0)}% do teto guardado</p>
+    <div class="grid2">
+      <div class="stat"><b>${brl(k.guardado)}</b><span>Já guardado</span></div>
+      <div class="stat"><b>${brl(k.falta)}</b><span>Falta guardar</span></div>
+      <div class="stat"><b>${brl(k.meta)}</b><span>Meta mensal (8 meses)</span></div>
+      <div class="stat"><b>${brl(k.teto)}</b><span>Teto da viagem</span></div>
+    </div></section>
+  <section class="card"><h2><i class="ti ti-wallet"></i>Orçamento</h2>
+    ${estouro ? `<div class="alerta" style="margin-bottom:10px"><i class="ti ti-alert-triangle"></i>O orçamento passou do teto de ${brl(k.teto)}.</div>` : ""}
+    <div class="grid2"><div class="stat"><b>${brl(k.alvo)}</b><span>Total-alvo</span></div><div class="stat"><b>${brl(k.gasto)}</b><span>Já gasto</span></div></div>
+    <p class="muted" style="margin:10px 0 0">Folga até o teto: ${brl(k.teto - k.alvo)}</p></section>
+  <section class="card"><h2><i class="ti ti-flag"></i>Próximas etapas</h2>
+    ${prox.map(p => { const n = diasAte(p.d); return `<div class="linha"><i class="ti ${p.i}" style="font-size:22px;color:${p.c ? CIDADES[p.c].c1 : "var(--c1)"}"></i><div class="cresce"><b>${esc(p.t)}</b><div class="muted">${dBR(p.d)}</div></div><span class="pill ${n < 0 ? "p-bad" : n <= 30 ? "p-warn" : "p-neu"}">${faltaTxt(n)}</span></div>`; }).join("") || `<p class="vazio">Tudo feito!</p>`}
+  </section>
+  <section class="card"><h2><i class="ti ti-settings"></i>Ajustes e dados</h2>
+    <div class="grid2">
+      <label class="campo">Teto da viagem<div class="din"><input class="in" inputmode="decimal" data-b="config|geral|teto" data-t="money" value="${num2(c.teto)}"></div></label>
+      <label class="campo">Aeroporto de saída<input class="in" data-b="config|geral|aeroporto" value="${esc(c.aeroporto)}" placeholder="Ainda não definido"></label>
+    </div>
+    <div class="botoes" style="margin-top:14px">
+      <button class="btn sec" data-act="xlsx"><i class="ti ti-file-spreadsheet"></i>Exportar planilha</button>
+      <button class="btn sec" data-act="pdf"><i class="ti ti-file-type-pdf"></i>Exportar PDF</button>
+      <button class="btn perigo" data-act="restaurar"><i class="ti ti-restore"></i>Restaurar valores originais</button>
+      ${DEMO ? "" : `<button class="btn sec" data-act="sair"><i class="ti ti-logout"></i>Sair deste aparelho</button>`}
+    </div></section>`;
+}
+
+function telaPoupanca() {
+  const k = calc(); let acum = k.presentes;
+  return `
+  <section class="card"><h2><i class="ti ti-gift"></i>Presentes de casamento</h2>
+    <label class="campo">Valor recebido em dinheiro<div class="din"><input class="in" inputmode="decimal" data-b="config|geral|presentes" data-t="money" value="${num2(k.presentes)}" placeholder="0,00"></div></label>
+    <div class="grid2" style="margin-top:12px"><div class="stat"><b>${brl(k.meta)}</b><span>Meta por mês</span></div><div class="stat"><b>${brl(k.guardado)}</b><span>Total guardado</span></div></div>
+    <p class="muted" style="margin:8px 0 0">Meta mensal = (${brl(k.teto)} menos presentes) ÷ 8</p></section>
+  <section class="card"><h2><i class="ti ti-calendar-dollar"></i>Depósitos mensais</h2>
+    ${k.meses.map(m => { acum += Number(m.guardado) || 0; const [cl, ic, tx] = statusMes(m, k.meta); return `
+      <div class="linha" style="flex-wrap:wrap"><div style="width:84px"><b style="font-family:Outfit;font-size:18px">${mesLabel(m.mes)}</b><div class="muted">meta ${brl(k.meta)}</div></div>
+      <div class="din cresce" style="min-width:130px"><input class="in" inputmode="decimal" aria-label="Guardado em ${mesLabel(m.mes)}" data-b="meses|${m.id}|guardado" data-t="money" value="${num2(m.guardado)}" placeholder="0,00"></div>
+      <div style="text-align:right;min-width:110px"><span class="pill ${cl}"><i class="ti ${ic}"></i>${tx}</span><div class="muted">acum. ${brl(acum)}</div></div></div>`; }).join("")}
+  </section>
+  <section class="card"><h2><i class="ti ti-coin"></i>Depósitos extras</h2>
+    ${lista("depositos").sort((a, b) => (a.data || "").localeCompare(b.data || "")).map(d => `
+      <div class="linha" style="flex-wrap:wrap"><input class="in" type="date" style="width:150px" aria-label="Data" data-b="depositos|${d.id}|data" value="${esc(d.data)}">
+      <input class="in cresce" style="min-width:140px" aria-label="Descrição" data-b="depositos|${d.id}|descricao" value="${esc(d.descricao)}" placeholder="Descrição">
+      <div class="din" style="width:140px"><input class="in" inputmode="decimal" aria-label="Valor" data-b="depositos|${d.id}|valor" data-t="money" value="${num2(d.valor)}"></div>
+      <button class="ic" data-act="del" data-col="depositos" data-id="${d.id}" aria-label="Excluir depósito"><i class="ti ti-trash"></i></button></div>`).join("") || `<p class="muted">Nenhum depósito extra ainda.</p>`}
+    <button class="btn sec" data-act="add-deposito" style="margin-top:10px"><i class="ti ti-plus"></i>Adicionar depósito extra</button>
+    <p class="muted" style="margin:10px 0 0">Total extra: ${brl(k.extras)}</p></section>`;
+}
+
+function telaOrcamento() {
+  const k = calc(); const estouro = k.alvo > k.teto || k.gasto > k.teto;
+  return `
+  <section class="card"><h2><i class="ti ti-report-money"></i>Visão geral</h2>
+    ${estouro ? `<div class="alerta" style="margin-bottom:10px"><i class="ti ti-alert-triangle"></i>${k.gasto > k.teto ? "O gasto real" : "O total-alvo"} passou do teto de ${brl(k.teto)}.</div>` : `<div class="alerta ok-msg" style="margin-bottom:10px"><i class="ti ti-circle-check"></i>Dentro do teto de ${brl(k.teto)}.</div>`}
+    <div class="grid2"><div class="stat"><b>${brl(k.alvo)}</b><span>Total-alvo</span></div><div class="stat"><b>${brl(k.gasto)}</b><span>Total gasto</span></div>
+    <div class="stat"><b>${brl(k.alvo - k.gasto)}</b><span>Ainda previsto</span></div><div class="stat"><b>${brl(k.teto - k.alvo)}</b><span>Folga até o teto</span></div></div></section>
+  ${k.itens.map(it => { const g = k.gastoItem(it.id), dif = (Number(it.alvo) || 0) - g, aberto = S.ui.abertos[it.id], pc = it.alvo ? Math.min(100, g / it.alvo * 100) : 0;
+    const ls = k.lanc.filter(l => l.item === it.id).sort((a, b) => (a.data || "").localeCompare(b.data || ""));
+    return `<section class="card">
+    <div style="display:flex;gap:8px;align-items:flex-start"><input class="in cresce" style="font-weight:700" aria-label="Nome do item" data-b="orcamento|${it.id}|nome" value="${esc(it.nome)}">
+    <button class="ic" data-act="del-item" data-id="${it.id}" aria-label="Excluir item"><i class="ti ti-trash"></i></button></div>
+    <div class="grid2" style="margin-top:10px"><label class="campo">Valor-alvo<div class="din"><input class="in" inputmode="decimal" data-b="orcamento|${it.id}|alvo" data-t="money" value="${num2(it.alvo)}"></div></label>
+    <div class="stat"><b>${brl(g)}</b><span>Gasto real</span></div></div>
+    <div class="barra" style="margin-top:10px;height:10px"><div style="width:${pc}%;${g > it.alvo ? "background:var(--bad)" : ""}"></div></div>
+    <p style="margin:8px 0 0;font-weight:700;color:${dif < 0 ? "var(--bad)" : "var(--ok)"}">${dif < 0 ? "Passou " + brl(-dif) + " do alvo" : "Sobram " + brl(dif)}</p>
+    <button class="btn sec mini" data-act="toggle" data-id="${it.id}" style="margin-top:8px"><i class="ti ti-chevron-${aberto ? "up" : "down"}"></i>${ls.length} lançamento${ls.length === 1 ? "" : "s"}</button>
+    ${aberto ? `<div style="margin-top:6px">${ls.map(l => `<div class="linha" style="flex-wrap:wrap">
+      <input class="in" type="date" style="width:150px" aria-label="Data" data-b="lancamentos|${l.id}|data" value="${esc(l.data)}">
+      <input class="in cresce" style="min-width:140px" aria-label="Descrição" data-b="lancamentos|${l.id}|descricao" value="${esc(l.descricao)}" placeholder="Descrição">
+      <div class="din" style="width:140px"><input class="in" inputmode="decimal" aria-label="Valor" data-b="lancamentos|${l.id}|valor" data-t="money" value="${num2(l.valor)}"></div>
+      <button class="ic" data-act="del" data-col="lancamentos" data-id="${l.id}" aria-label="Excluir lançamento"><i class="ti ti-trash"></i></button></div>`).join("")}
+      <button class="btn sec mini" data-act="add-lanc" data-id="${it.id}" style="margin-top:8px"><i class="ti ti-plus"></i>Adicionar lançamento</button></div>` : ""}
+    </section>`; }).join("")}
+  <button class="btn" data-act="add-item"><i class="ti ti-plus"></i>Adicionar item ao orçamento</button>`;
+}
+
+function telaCronograma() {
+  const ts = lista("tarefas").sort((a, b) => (a.data || "").localeCompare(b.data || ""));
+  const feitas = ts.filter(t => t.feito).length;
+  return `
+  <section class="card"><h2><i class="ti ti-list-check"></i>${feitas} de ${ts.length} tarefas feitas</h2>
+    <div class="barra"><div style="width:${ts.length ? feitas / ts.length * 100 : 0}%"></div></div></section>
+  <section class="card">
+  ${ts.map(t => { const n = diasAte(t.data); const st = t.feito ? ["p-ok", "Feita"] : n < 0 ? ["p-bad", "Atrasada"] : [n <= 30 ? "p-warn" : "p-neu", faltaTxt(n)];
+    return `<div class="linha" style="align-items:flex-start"><input type="checkbox" class="chk" style="margin-top:10px" aria-label="Marcar como feita" data-b="tarefas|${t.id}|feito" data-t="bool" ${t.feito ? "checked" : ""}>
+    <div class="cresce" style="display:grid;gap:6px"><input class="in ${t.feito ? "feito" : ""}" aria-label="Tarefa" data-b="tarefas|${t.id}|titulo" value="${esc(t.titulo)}">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input class="in" type="date" style="width:160px" aria-label="Data" data-b="tarefas|${t.id}|data" value="${esc(t.data)}">${t.periodo ? `<span class="muted">${esc(t.periodo)}</span>` : ""}<span class="pill ${st[0]}">${st[1]}</span></div></div>
+    <button class="ic" data-act="del" data-col="tarefas" data-id="${t.id}" aria-label="Excluir tarefa"><i class="ti ti-trash"></i></button></div>`; }).join("")}
+  <button class="btn sec" data-act="add-tarefa" style="margin-top:10px"><i class="ti ti-plus"></i>Adicionar tarefa</button></section>`;
+}
+
+function telaRoteiro() {
+  const dias = lista("dias").sort((a, b) => a.n - b.n);
+  if (!dias.length) return `<p class="vazio">Sem dias no roteiro.</p>`;
+  const did = S.itens.dias[S.ui.dia] ? S.ui.dia : dias[0].id;
+  const d = S.itens.dias[did];
+  const dt = dataLocal(d.data); const c = cfg();
+  const recPorId = Object.fromEntries(S.recs.map(r => [r.id, r]));
+  const icTransp = /ferry/i.test(d.transporte) ? "ti-ship" : /avi[ãa]o|voo/i.test(d.transporte) ? "ti-plane" : /trem/i.test(d.transporte) ? "ti-train" : /carro/i.test(d.transporte) ? "ti-car" : "ti-bus";
+  return `
+  <div class="dias" id="dias">${dias.map(x => { const id = x.id; const dd = dataLocal(x.data); return `<button style="--cor:${CIDADES[x.cidade].c1}" data-dia="${id}" aria-pressed="${id === did}"><b>Dia ${x.n}</b><span>${SEMANA[dd.getDay()]} ${String(dd.getDate()).padStart(2, "0")}/03</span></button>`; }).join("")}</div>
+  <section class="card">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:10px"><span class="pill" style="background:${CIDADES[d.cidade].c1};color:#fff"><i class="ti ti-map-pin"></i>${CIDADES[d.cidade].nome}</span><span class="muted">${SEMANA[dt.getDay()]}, ${dt.toLocaleDateString("pt-BR")}</span></div>
+    <label class="campo">Título do dia<input class="in" style="font-weight:700;font-size:18px" data-b="dias|${did}|titulo" value="${esc(d.titulo)}"></label>
+    <label class="campo" style="margin-top:10px"><span><i class="ti ${icTransp}"></i> Transporte do dia</span><input class="in" data-b="dias|${did}|transporte" value="${esc(d.transporte)}" placeholder="Sem deslocamento"></label>
+    ${(d.n === 1 || d.n === 20) ? `<p class="muted" style="margin:8px 0 0"><i class="ti ti-plane"></i> Aeroporto: ${esc(c.aeroporto || "ainda não definido (ajuste no Resumo)")}</p>` : ""}
+  </section>
+  <section class="card"><h2><i class="ti ti-clock-hour-4"></i>Momentos do dia</h2>
+    ${MOMENTOS.map(m => { const mm = (d.momentos || {})[m.k] || {}; const r = mm.rec ? recPorId[mm.rec] : null; return `
+    <div class="mom"><i class="ti ${m.i}"></i><div><div class="rot">${m.n}</div>
+      <input class="in ${mm.feito ? "feito" : ""}" aria-label="${m.n}" data-b="dias|${did}|momentos.${m.k}.texto" value="${esc(mm.texto)}" placeholder="Livre">
+      ${r ? `<div class="recchip"><i class="ti ${CATS[r.categoria]?.i || "ti-star"}"></i><span class="cresce">${esc(r.nome)}</span>${r.custo_aproximado ? `<span class="muted">${esc(r.custo_aproximado)}</span>` : ""}<button class="ic" style="width:36px;height:36px" data-act="desencaixar" data-dia="${did}" data-mom="${m.k}" aria-label="Tirar recomendação"><i class="ti ti-x"></i></button></div>` : ""}
+      <button class="btn sec mini" style="margin-top:6px" data-act="encaixar" data-dia="${did}" data-mom="${m.k}"><i class="ti ti-star"></i>Encaixar favorita</button></div>
+      <input type="checkbox" class="chk" style="margin-top:30px" aria-label="${m.n} feito" data-b="dias|${did}|momentos.${m.k}.feito" data-t="bool" ${mm.feito ? "checked" : ""}></div>`; }).join("")}
+  </section>`;
+}
+
+function telaRecs() {
+  const f = S.ui;
+  let rs = S.recs.slice();
+  if (f.fCidade !== "todas") rs = rs.filter(r => KEY_DA_CIDADE[r.cidade] === f.fCidade);
+  if (f.fCat !== "todas") rs = rs.filter(r => r.categoria === f.fCat);
+  const filtrosStatus = { ativas: r => !r.descartada, novas: r => S.novosSessao.has(r.id), fav: r => r.quero_visitar && !r.descartada, fui: r => r.ja_fui, desc: r => r.descartada };
+  rs = rs.filter(filtrosStatus[f.fStatus] || filtrosStatus.ativas);
+  const grupos = Object.keys(CIDADES).map(ck => ({ ck, rs: rs.filter(r => KEY_DA_CIDADE[r.cidade] === ck) })).filter(g => g.rs.length);
+  const favs = S.recs.filter(r => r.quero_visitar && !r.descartada).length;
+  return `
+  <section class="card" style="display:grid;gap:10px">
+    <div class="filtros" role="group" aria-label="Cidade">${[["todas", "Todas"], ...Object.entries(CIDADES).map(([k, v]) => [k, v.nome])].map(([k, n]) => `<button data-fc="${k}" aria-pressed="${f.fCidade === k}">${n}</button>`).join("")}</div>
+    <div class="filtros" role="group" aria-label="Situação">${[["ativas", "Todas"], ["novas", "Novas"], ["fav", `Quero visitar (${favs})`], ["fui", "Já fui"], ["desc", "Descartadas"]].map(([k, n]) => `<button data-fs="${k}" aria-pressed="${f.fStatus === k}">${n}</button>`).join("")}</div>
+    <select class="in" data-fcat aria-label="Categoria"><option value="todas">Todas as categorias</option>${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${f.fCat === k ? "selected" : ""}>${v.n}</option>`).join("")}</select>
+    <p class="muted" style="margin:0">${rs.length} recomendaç${rs.length === 1 ? "ão" : "ões"}. As marcadas como Quero visitar aparecem para encaixar no roteiro.</p>
+  </section>
+  ${grupos.map(g => `<div class="cidade-tit" style="--cor:${CIDADES[g.ck].c1}">${CIDADES[g.ck].nome}</div>${g.rs.map(cardRec).join("")}`).join("") || `<div class="card vazio">Nenhuma recomendação com esses filtros.</div>`}
+  <section class="card"><h2><i class="ti ti-clipboard-text"></i>Colar atualização da Muse</h2>
+    <p class="muted" style="margin-top:0">Plano B: cole aqui o JSON que a Muse gerou, no mesmo formato do envio automático.</p>
+    <textarea class="in" id="colar" placeholder='{"recomendacoes": [ ... ]}'></textarea>
+    <button class="btn" data-act="importar" style="margin-top:10px"><i class="ti ti-file-import"></i>Importar</button>
+    <div id="res-import"></div></section>
+  <section class="card"><h2><i class="ti ti-history"></i>Últimos envios</h2>
+    ${S.envios.map(e => `<div class="linha"><i class="ti ${e.origem === "muse" ? "ti-robot" : "ti-clipboard"}" style="font-size:22px;color:var(--c1)"></i><div class="cresce"><b>${new Date(e.recebido_em).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</b><div class="muted">${e.origem === "muse" ? "Muse" : "Colado no app"}: ${e.novas} novas, ${e.atualizadas} atualizadas${(e.erros || []).length ? `, ${e.erros.length} com erro` : ""}</div></div></div>`).join("") || `<p class="muted">Nenhum envio registrado ainda.</p>`}
+  </section>`;
+}
+function cardRec(r) {
+  const cat = CATS[r.categoria] || CATS.outro;
+  const icF = { blog: "ti-article", instagram: "ti-brand-instagram", tiktok: "ti-brand-tiktok", google: "ti-brand-google" }[r.fonte_tipo] || "ti-link";
+  return `<article class="rec ${r.quero_visitar ? "fav" : ""} ${r.descartada ? "desc" : ""}">
+    <div style="display:flex;gap:8px;align-items:flex-start"><h3 class="cresce">${esc(r.nome)}</h3>${S.novosSessao.has(r.id) ? `<span class="pill p-novo">Novo</span>` : ""}</div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap"><span class="pill p-neu"><i class="ti ${cat.i}"></i>${cat.n}</span><span class="pill p-neu"><i class="ti ti-cash"></i>${esc(r.custo_aproximado)}</span></div>
+    ${r.descricao ? `<p style="margin:0">${esc(r.descricao)}</p>` : ""}
+    <div class="muted" style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">${r.fonte_url && /^https:\/\//i.test(r.fonte_url) ? `<a href="${esc(r.fonte_url)}" target="_blank" rel="noopener"><i class="ti ${icF}"></i> Ver fonte</a>` : ""}${r.data_pesquisa ? `<span>pesquisado em ${dBR(r.data_pesquisa)}</span>` : ""}</div>
+    <div class="acoes">
+      <label class="tog"><input type="checkbox" data-rm="${r.id}|quero_visitar" ${r.quero_visitar ? "checked" : ""}><i class="ti ti-star"></i>Quero visitar</label>
+      <label class="tog"><input type="checkbox" data-rm="${r.id}|ja_fui" ${r.ja_fui ? "checked" : ""}><i class="ti ti-check"></i>Já fui</label>
+      <label class="tog"><input type="checkbox" data-rm="${r.id}|descartada" ${r.descartada ? "checked" : ""}><i class="ti ti-ban"></i>Descartar</label>
+      <button class="ic" data-act="editar-rec" data-id="${r.id}" aria-label="Editar"><i class="ti ti-edit"></i></button>
+      <button class="ic" data-act="excluir-rec" data-id="${r.id}" aria-label="Excluir"><i class="ti ti-trash"></i></button>
+    </div></article>`;
+}
+
+/* ---------- Render ---------- */
+const TELAS = { resumo: telaResumo, poupanca: telaPoupanca, orcamento: telaOrcamento, cronograma: telaCronograma, roteiro: telaRoteiro, recs: telaRecs };
+function render() {
+  if (!DEMO && !S.codigo) return telaLogin();
+  if (!S.carregado) return;
+  const ae = document.activeElement, chave = ae?.dataset?.b, sel = ae && "selectionStart" in ae ? [ae.selectionStart, ae.selectionEnd] : null;
+  renderHero(); renderAbas();
+  $("#tela").innerHTML = TELAS[S.ui.aba]();
+  if (chave) { const el = document.querySelector(`[data-b="${CSS.escape(chave)}"]`); if (el) { el.focus({ preventScroll: true }); try { sel && el.setSelectionRange(...sel); } catch {} } }
+  if (S.ui.aba === "roteiro") document.querySelector('#dias [aria-pressed="true"]')?.scrollIntoView({ inline: "center", block: "nearest" });
+  tick();
+}
+let tRender = null;
+const renderDepois = () => { clearTimeout(tRender); tRender = setTimeout(render, 0); };
+function tick() {
+  const el = $("#cd-d"); if (!el) return;
+  let s = Math.max(0, Math.floor((INICIO - new Date()) / 1000));
+  const d = Math.floor(s / 86400); s -= d * 86400; const h = Math.floor(s / 3600); s -= h * 3600; const m = Math.floor(s / 60); s -= m * 60;
+  el.textContent = d; $("#cd-h").textContent = h; $("#cd-m").textContent = m; $("#cd-s").textContent = s;
+}
+setInterval(tick, 1000);
+
+function irAba(a) {
+  const saindoDeRecs = S.ui.aba === "recs" && a !== "recs";
+  S.ui.aba = a; salvarUI();
+  if (saindoDeRecs) S.novosSessao.clear();
+  if (a === "recs") {
+    const novos = S.recs.filter(r => r.novo);
+    if (novos.length) { novos.forEach(r => { S.novosSessao.add(r.id); r.novo = false; }); api("rec_vistas").catch(() => {}); }
+  }
+  render(); window.scrollTo({ top: 0 });
+  if (Date.now() - S.ultimoLoad > 60000) carregar(true);
+}
+
+/* ---------- Modais ---------- */
+function abrirModal(html) { $("#modal").innerHTML = `<div class="modal-fundo" data-act="fechar-fundo"><div class="modal" role="dialog" aria-modal="true">${html}</div></div>`; $("#modal").querySelector("input,select,textarea,button")?.focus(); }
+function fecharModal() { $("#modal").innerHTML = ""; }
+function confirmar(titulo, texto, rotulo, acao) {
+  confirmar.acao = acao;
+  abrirModal(`<h2>${esc(titulo)}</h2><p style="margin:0">${esc(texto)}</p><div class="botoes"><button class="btn perigo" data-act="confirmar-sim">${esc(rotulo)}</button><button class="btn sec" data-act="fechar">Cancelar</button></div>`);
+}
+function modalEncaixar(did, mk) {
+  const d = S.itens.dias[did]; const m = MOMENTOS.find(x => x.k === mk);
+  const nomeCid = CIDADES[d.cidade].nome;
+  const ops = S.recs.filter(r => r.quero_visitar && !r.descartada && KEY_DA_CIDADE[r.cidade] === d.cidade && m.cats.includes(r.categoria));
+  modalEncaixar.alvo = { did, mk };
+  abrirModal(`<h2>${m.n} do dia ${d.n}</h2><p class="muted" style="margin:0">Favoritas de ${nomeCid} que combinam com ${m.n.toLowerCase()}: ${m.cats.filter(c => c !== "outro").map(c => CATS[c].n.toLowerCase()).join(", ")}.</p>
+    ${ops.map(r => `<button class="rec" style="text-align:left;cursor:pointer" data-act="escolher-rec" data-id="${r.id}"><b>${esc(r.nome)}</b><span class="muted"><i class="ti ${CATS[r.categoria].i}"></i> ${CATS[r.categoria].n} · ${esc(r.custo_aproximado)}</span></button>`).join("") ||
+      `<div class="vazio">Nenhuma favorita dessa categoria em ${nomeCid}.<br>Marque Quero visitar na aba Dicas.</div><button class="btn" data-act="ir-recs">Ver recomendações</button>`}
+    <button class="btn sec" data-act="fechar">Fechar</button>`);
+}
+function modalEditarRec(id) {
+  const r = S.recs.find(x => x.id === id); if (!r) return;
+  modalEditarRec.id = id;
+  abrirModal(`<h2>Editar recomendação</h2>
+    <label class="campo">Nome<input class="in" id="er-nome" value="${esc(r.nome)}"></label>
+    <label class="campo">Categoria<select class="in" id="er-categoria">${Object.entries(CATS).map(([k, v]) => `<option value="${k}" ${r.categoria === k ? "selected" : ""}>${v.n}</option>`).join("")}</select></label>
+    <label class="campo">Descrição<textarea class="in" id="er-descricao">${esc(r.descricao)}</textarea></label>
+    <label class="campo">Custo aproximado (texto)<input class="in" id="er-custo_aproximado" value="${esc(r.custo_aproximado)}"></label>
+    <label class="campo">Custo por pessoa (número)<div class="din"><input class="in" inputmode="decimal" id="er-custo_por_pessoa_brl" value="${r.custo_por_pessoa_brl === null || r.custo_por_pessoa_brl === undefined ? "" : num2(r.custo_por_pessoa_brl) || "0,00"}"></div></label>
+    <label class="campo">Link da fonte<input class="in" id="er-fonte_url" value="${esc(r.fonte_url || "")}" placeholder="https://"></label>
+    <p class="muted" style="margin:0">O que você editar aqui não é mais trocado pelas atualizações da Muse.</p>
+    <div class="botoes"><button class="btn" data-act="salvar-rec"><i class="ti ti-check"></i>Salvar</button><button class="btn sec" data-act="fechar">Cancelar</button></div>`);
+}
+
+/* ---------- Ações ---------- */
+async function recEditar(id, campos) {
+  const r = S.recs.find(x => x.id === id); if (!r) return;
+  Object.assign(r, campos); render();
+  try { await api("rec_editar", { id, campos }); } catch (e) { if (e.status === 401) return sairPorCodigo(); toast("Não foi possível salvar. Confira a internet."); }
+}
+function salvarItem(col, id, dados) { S.itens[col][id] = dados; enfileirar("salvar", col, id); }
+function excluirItem(col, id) { delete S.itens[col][id]; enfileirar("excluir", col, id); }
+
+const ACOES = {
+  "recarregar": () => carregar(),
+  "toggle": b => { S.ui.abertos[b.dataset.id] = !S.ui.abertos[b.dataset.id]; salvarUI(); render(); },
+  "del": b => { excluirItem(b.dataset.col, b.dataset.id); render(); },
+  "add-deposito": () => { salvarItem("depositos", novoId(), { data: isoLocal(new Date()), descricao: "", valor: 0 }); render(); },
+  "add-lanc": b => { salvarItem("lancamentos", novoId(), { item: b.dataset.id, data: isoLocal(new Date()), descricao: "", valor: 0 }); S.ui.abertos[b.dataset.id] = true; render(); },
+  "add-item": () => { const id = novoId(); salvarItem("orcamento", id, { nome: "Novo item", alvo: 0, ordem: lista("orcamento").length }); render(); setTimeout(() => document.querySelector(`[data-b="orcamento|${id}|nome"]`)?.select(), 50); },
+  "del-item": b => { const it = S.itens.orcamento[b.dataset.id]; confirmar("Excluir item", `Excluir "${it?.nome}" e todos os lançamentos dele?`, "Excluir", () => { lista("lancamentos").filter(l => l.item === b.dataset.id).forEach(l => excluirItem("lancamentos", l.id)); excluirItem("orcamento", b.dataset.id); render(); }); },
+  "add-tarefa": () => { const id = novoId(); salvarItem("tarefas", id, { titulo: "Nova tarefa", data: isoLocal(new Date()), periodo: "", feito: false }); render(); setTimeout(() => document.querySelector(`[data-b="tarefas|${id}|titulo"]`)?.select(), 50); },
+  "encaixar": b => modalEncaixar(b.dataset.dia, b.dataset.mom),
+  "escolher-rec": b => { const { did, mk } = modalEncaixar.alvo; const d = S.itens.dias[did]; const r = S.recs.find(x => x.id === b.dataset.id); const m = d.momentos[mk] ||= { texto: "", feito: false, rec: null }; m.rec = r.id; if (!m.texto) m.texto = r.nome; salvarItem("dias", did, d); fecharModal(); render(); toast(`${r.nome} encaixado no dia ${d.n}`); },
+  "desencaixar": b => { const d = S.itens.dias[b.dataset.dia]; d.momentos[b.dataset.mom].rec = null; salvarItem("dias", b.dataset.dia, d); render(); },
+  "ir-recs": () => { fecharModal(); S.ui.fStatus = "ativas"; irAba("recs"); },
+  "editar-rec": b => modalEditarRec(b.dataset.id),
+  "salvar-rec": () => {
+    const r = S.recs.find(x => x.id === modalEditarRec.id); const campos = {};
+    ["nome", "categoria", "descricao", "custo_aproximado", "fonte_url"].forEach(k => { const v = $("#er-" + k).value.trim(); if (v !== (r[k] || "")) campos[k] = v; });
+    const vtxt = $("#er-custo_por_pessoa_brl").value.trim(); const v = vtxt === "" ? null : lerValor(vtxt);
+    if (v !== (r.custo_por_pessoa_brl ?? null)) campos.custo_por_pessoa_brl = v;
+    if (campos.fonte_url && !/^https:\/\//i.test(campos.fonte_url)) return toast("O link precisa começar com https://");
+    if (campos.nome === "") return toast("O nome não pode ficar vazio.");
+    fecharModal(); if (Object.keys(campos).length) recEditar(r.id, campos);
+  },
+  "excluir-rec": b => { const r = S.recs.find(x => x.id === b.dataset.id); confirmar("Excluir recomendação", `Excluir "${r?.nome}"? Ela vai para a lixeira e não volta mesmo que a Muse mande de novo.`, "Excluir", async () => {
+    S.recs = S.recs.filter(x => x.id !== r.id);
+    lista("dias").forEach(d => { let mud = false; Object.values(d.momentos || {}).forEach(m => { if (m.rec === r.id) { m.rec = null; mud = true; } }); if (mud) { const { id, ...dados } = d; salvarItem("dias", id, dados); } });
+    render(); try { await api("rec_excluir", { id: r.id }); } catch { toast("Não foi possível excluir agora."); } }); },
+  "importar": async () => {
+    const out = $("#res-import"); let j;
+    try { j = JSON.parse($("#colar").value); } catch { out.innerHTML = `<div class="alerta" style="margin-top:10px">O texto colado não é um JSON válido.</div>`; return; }
+    const lst = Array.isArray(j) ? j : j?.recomendacoes;
+    try {
+      const r = await api("importar", { recomendacoes: lst });
+      await carregar(true);
+      $("#res-import").innerHTML = `<div class="alerta ok-msg" style="margin-top:10px"><i class="ti ti-circle-check"></i><span>${r.novas} novas, ${r.atualizadas} atualizadas, ${r.ignoradas} ignoradas${r.erros.length ? `, ${r.erros.length} com erro: ${esc(r.erros.map(e => (e.nome || "item " + e.item) + " (" + e.motivo + ")").join("; "))}` : ""}${r.avisos?.length ? `. ${r.avisos.length} sem categoria ficaram como Outro.` : ""}</span></div>`;
+      $("#colar").value = "";
+    } catch (e) { out.innerHTML = `<div class="alerta" style="margin-top:10px">${esc(e.message)}</div>`; }
+  },
+  "restaurar": () => confirmar("Restaurar valores originais", "Isso apaga tudo o que vocês dois editaram na poupança, no orçamento, no cronograma e no roteiro, e volta aos valores do início. As recomendações continuam.", "Restaurar", async () => {
+    try { pend = {}; lsSet("v28_pendentes", pend); await api("restaurar", { itens: padroes() }); await carregar(); toast("Valores originais restaurados."); } catch (e) { toast("Não foi possível restaurar: " + e.message); } }),
+  "sair": () => confirmar("Sair deste aparelho", "O código da família será esquecido neste aparelho. Os dados continuam salvos.", "Sair", () => { S.carregado = false; sairPorCodigo(" "); }),
+  "confirmar-sim": () => { const a = confirmar.acao; fecharModal(); a && a(); },
+  "fechar": fecharModal,
+  "fechar-fundo": (b, e) => { if (e.target === b) fecharModal(); },
+  "xlsx": () => exportarXLSX(), "pdf": () => exportarPDF(),
+};
+
+document.addEventListener("click", e => {
+  const ab = e.target.closest("[data-aba]"); if (ab) return irAba(ab.dataset.aba);
+  const dia = e.target.closest("[data-dia]:not([data-act])"); if (dia) { S.ui.dia = dia.dataset.dia; salvarUI(); return render(); }
+  const fc = e.target.closest("[data-fc]"); if (fc) { S.ui.fCidade = fc.dataset.fc; salvarUI(); return render(); }
+  const fs = e.target.closest("[data-fs]"); if (fs) { S.ui.fStatus = fs.dataset.fs; salvarUI(); return render(); }
+  const b = e.target.closest("[data-act]"); if (b && ACOES[b.dataset.act]) ACOES[b.dataset.act](b, e);
+});
+function aplicarCampo(t) {
+  const [col, id, path] = t.dataset.b.split("|"); const tipo = t.dataset.t;
+  const v = tipo === "money" ? lerValor(t.value) : tipo === "bool" ? t.checked : t.value;
+  const alvo = S.itens[col][id] ??= {};
+  setPath(alvo, path, v); enfileirar("salvar", col, id);
+}
+document.addEventListener("input", e => { const t = e.target; if (t.matches("[data-b]") && t.type !== "checkbox") aplicarCampo(t); });
+document.addEventListener("change", e => {
+  const t = e.target;
+  if (t.matches("[data-b]")) { aplicarCampo(t); renderDepois(); }
+  else if (t.matches("[data-rm]")) { const [id, campo] = t.dataset.rm.split("|"); const campos = { [campo]: t.checked }; if (campo === "descartada" && t.checked) campos.quero_visitar = false; if (campo === "quero_visitar" && t.checked) campos.descartada = false; recEditar(id, campos); }
+  else if (t.matches("[data-fcat]")) { S.ui.fCat = t.value; salvarUI(); render(); }
+});
+document.addEventListener("submit", e => {
+  if (e.target.id !== "form-login") return; e.preventDefault();
+  S.codigo = $("#in-codigo").value.trim(); if (!S.codigo) return;
+  lsSet("v28_codigo", S.codigo); $("#tela").innerHTML = `<div class="card vazio">Entrando...</div>`; carregar();
+});
+document.addEventListener("keydown", e => { if (e.key === "Escape" && $("#modal").innerHTML) fecharModal(); });
+
+/* ---------- Exportar ---------- */
+function carregarScript(src) { return new Promise((ok, erro) => { if (document.querySelector(`script[src="${src}"]`)) return ok(); const s = document.createElement("script"); s.src = src; s.onload = ok; s.onerror = () => erro(new Error("Não foi possível carregar " + src)); document.head.appendChild(s); }); }
+function tabelasExport() {
+  const k = calc(); let acum = k.presentes;
+  const T = {};
+  T["Resumo"] = [["Item", "Valor"], ["Teto", k.teto], ["Presentes de casamento", k.presentes], ["Meta mensal", k.meta], ["Total guardado", k.guardado], ["Falta guardar", k.falta], ["Total-alvo do orçamento", k.alvo], ["Total gasto", k.gasto], ["Aeroporto de saída", cfg().aeroporto || "Não definido"]];
+  T["Poupança"] = [["Mês", "Meta", "Guardado", "Acumulado", "Situação"], ...k.meses.map(m => { acum += Number(m.guardado) || 0; return [mesLabel(m.mes), k.meta, Number(m.guardado) || 0, acum, statusMes(m, k.meta)[2]]; }),
+    ...lista("depositos").map(d => ["Extra " + dBR(d.data) + " " + (d.descricao || ""), "", Number(d.valor) || 0, "", ""])];
+  T["Orçamento"] = [["Item", "Valor-alvo", "Gasto real", "Diferença"], ...k.itens.map(i => [i.nome, Number(i.alvo) || 0, k.gastoItem(i.id), (Number(i.alvo) || 0) - k.gastoItem(i.id)]), ["Total", k.alvo, k.gasto, k.alvo - k.gasto]];
+  T["Lançamentos"] = [["Data", "Item", "Descrição", "Valor"], ...k.lanc.sort((a, b) => (a.data || "").localeCompare(b.data || "")).map(l => [dBR(l.data), S.itens.orcamento[l.item]?.nome || "", l.descricao || "", Number(l.valor) || 0])];
+  T["Cronograma"] = [["Data", "Tarefa", "Período", "Feita"], ...lista("tarefas").sort((a, b) => (a.data || "").localeCompare(b.data || "")).map(t => [dBR(t.data), t.titulo, t.periodo || "", t.feito ? "Sim" : "Não"])];
+  T["Roteiro"] = [["Dia", "Data", "Cidade", "Título", "Transporte", ...MOMENTOS.map(m => m.n)], ...lista("dias").sort((a, b) => a.n - b.n).map(d => [d.n, dBR(d.data), CIDADES[d.cidade].nome, d.titulo, d.transporte, ...MOMENTOS.map(m => { const x = d.momentos?.[m.k] || {}; return (x.texto || "") + (x.feito ? " (feito)" : ""); })])];
+  T["Recomendações aprovadas"] = [["Cidade", "Nome", "Categoria", "Custo", "Já fui", "Fonte"], ...S.recs.filter(r => r.quero_visitar && !r.descartada).map(r => [r.cidade, r.nome, CATS[r.categoria]?.n || "", r.custo_aproximado, r.ja_fui ? "Sim" : "Não", r.fonte_url || ""])];
+  return T;
+}
+async function exportarXLSX() {
+  try {
+    toast("Gerando planilha...");
+    await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");
+    const wb = XLSX.utils.book_new(); const T = tabelasExport();
+    for (const [nome, linhas] of Object.entries(T)) {
+      const ws = XLSX.utils.aoa_to_sheet(linhas);
+      ws["!cols"] = linhas[0].map((_, i) => ({ wch: Math.min(60, Math.max(12, ...linhas.map(l => String(l[i] ?? "").length + 2))) }));
+      const rng = XLSX.utils.decode_range(ws["!ref"]);
+      if (nome !== "Roteiro") for (let R = 1; R <= rng.e.r; R++) for (let C = 0; C <= rng.e.c; C++) { const cel = ws[XLSX.utils.encode_cell({ r: R, c: C })]; if (cel && cel.t === "n") cel.z = '"R$" #,##0.00'; }
+      XLSX.utils.book_append_sheet(wb, ws, nome.slice(0, 31));
+    }
+    XLSX.writeFile(wb, "Viagem em familia 2028.xlsx");
+  } catch (e) { toast("Não foi possível gerar a planilha: " + e.message); }
+}
+async function exportarPDF() {
+  try {
+    toast("Gerando PDF...");
+    await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+    await carregarScript("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
+    const { jsPDF } = window.jspdf; const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const cor = [31, 95, 139]; const fmt = v => typeof v === "number" ? brl(v) : String(v ?? "");
+    doc.setFont("helvetica", "bold"); doc.setFontSize(18); doc.text("Viagem em família 2028", 14, 16);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.text("Montevidéu, Punta del Este, Colonia e Buenos Aires. Gerado em " + new Date().toLocaleString("pt-BR"), 14, 22);
+    let y = 28;
+    for (const [nome, linhas] of Object.entries(tabelasExport())) {
+      if (y > 175) { doc.addPage(); y = 18; }
+      doc.setFont("helvetica", "bold"); doc.setFontSize(12); doc.text(nome, 14, y);
+      doc.setFont("helvetica", "normal");
+      const corpo = linhas.slice(1).map(l => l.map((v, i) => (nome === "Roteiro" && i === 0) ? String(v) : fmt(v)));
+      doc.autoTable({ startY: y + 3, head: [linhas[0]], body: corpo.length ? corpo : [["Sem registros"]], theme: "striped", headStyles: { fillColor: cor }, styles: { fontSize: 8, cellPadding: 1.6 }, margin: { left: 14, right: 14 },
+        didDrawPage: () => { doc.setFontSize(8); doc.setTextColor(120); doc.text("Desenvolvido por Raphaella Cangane", 14, doc.internal.pageSize.getHeight() - 6); doc.setTextColor(0); } });
+      y = doc.lastAutoTable.finalY + 12;
+    }
+    doc.save("Viagem em familia 2028.pdf");
+  } catch (e) { toast("Não foi possível gerar o PDF: " + e.message); }
+}
+
+/* ---------- Início ---------- */
+if (DEMO) $("#aviso-demo").hidden = false;
+if (!DEMO && !S.codigo) telaLogin(); else carregar();
+}
+</script>
+</body>
+</html>

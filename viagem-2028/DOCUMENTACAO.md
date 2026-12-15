@@ -1,0 +1,223 @@
+# Documentação Técnica e Manual do Usuário
+
+Sistema: Viagem em Família 2028 (app de planejamento da viagem ao Uruguai e a Buenos Aires)
+Versão atual: 1.0
+Desenvolvido por: Raphaella Cangane
+Diretório: viagem-familia-2028/
+
+```
+viagem-familia-2028/
+  site/index.html                         app completo (vai para o GitHub Pages)
+  supabase/schema.sql                     tabelas, segurança e as 23 recomendações iniciais
+  supabase/functions/app/index.ts         função usada pelo app (código da família)
+  supabase/functions/recomendacoes/index.ts  função que recebe a Muse (token)
+  fonte/                                  arquivos de origem usados pelo build.py
+  build.py                                monta os arquivos finais a partir de fonte/
+  DOCUMENTACAO.md                         este documento
+```
+
+## 1. Visão Geral
+
+O app organiza a viagem da família (07 a 26/03/2028) num só lugar, com dados compartilhados entre os aparelhos da Raphaella e do Paulo e recomendações de lugares enviadas toda semana pela Muse (IA da Meta).
+
+Etapas principais:
+
+1. A família abre o link do GitHub Pages e digita o código da família (uma vez por aparelho).
+2. A função `app` do Supabase confere o código e devolve os dados guardados no banco.
+3. A família usa as 6 abas: Resumo, Poupança, Orçamento, Cronograma, Roteiro e Dicas. Cada edição é gravada sozinha.
+4. Toda semana a Muse envia um POST com recomendações para a função `recomendacoes`, que confere o token e grava sem duplicar.
+5. Na aba Dicas, a família marca Quero visitar, Já fui ou Descartar.
+6. No Roteiro, cada momento do dia (manhã, almoço, tarde, café da tarde, jantar, noite) recebe uma favorita da categoria certa.
+
+## 2. Histórico de Versões
+
+| Versão / Data | O que mudou |
+| --- | --- |
+| 1.0 / 14/12/2026 | Primeira versão: 6 abas, tema por cidade, Supabase com código da família, endpoint da Muse, 23 recomendações iniciais, exportação em planilha e PDF, modo demonstração |
+
+## 3. Pré-requisitos do Ambiente
+
+| Item | Para quê | Custo |
+| --- | --- | --- |
+| Conta no GitHub | Hospedar o site no GitHub Pages (repositório público) | Gratuito |
+| Conta no Supabase | Banco de dados e as duas funções | Plano gratuito |
+| Navegador atualizado (Chrome, Edge, Safari ou Firefox) | Usar o app no celular ou no computador | Gratuito |
+| Internet | Carregar e gravar dados; sem internet o app guarda as edições no aparelho até reconectar | |
+| Python 3 (opcional) | Rodar o `build.py` se os arquivos de `fonte/` forem alterados | Gratuito |
+
+O app carrega da internet: fontes do Google Fonts, ícones Tabler (jsDelivr) e, só na hora de exportar, SheetJS e jsPDF (cdnjs).
+
+## 4. Instalação e Implantação
+
+Não existe executável: o app é uma página HTML. Os arquivos finais já estão prontos nas pastas `site/` e `supabase/`.
+
+### 4.1 Banco de dados (Supabase)
+
+1. Criar o projeto `viagem-familia-2028` em supabase.com, região São Paulo.
+2. Copiar o ID do projeto (Reference ID). O endereço fica `https://ID_DO_PROJETO.supabase.co`.
+3. Abrir o SQL Editor, colar todo o conteúdo de `supabase/schema.sql` e executar.
+
+### 4.2 Segredos
+
+Em Edge Functions, área Secrets, criar:
+
+| Segredo | Conteúdo |
+| --- | --- |
+| `CODIGO_FAMILIA` | O código que a família digita no app |
+| `MUSE_TOKEN` | Sequência aleatória de 48 letras e números, entregue só à Muse |
+
+### 4.3 Funções
+
+1. Em Edge Functions, criar a função `app` pelo editor do site e colar o conteúdo de `supabase/functions/app/index.ts`.
+2. Criar a função `recomendacoes` e colar `supabase/functions/recomendacoes/index.ts`.
+3. Nas duas, desligar a verificação de JWT (Verify JWT). Quem confere a senha é o próprio código.
+4. Fazer o deploy das duas.
+
+### 4.4 Site (GitHub Pages)
+
+1. No `site/index.html`, trocar a linha `const SUPABASE_URL = "";` pelo endereço do projeto, por exemplo `const SUPABASE_URL = "https://abcdefghijkl.supabase.co";`.
+2. Criar o repositório público `viagem-familia-2028` no GitHub e enviar o `index.html` para a raiz.
+3. Em Settings, Pages, escolher a branch `main` e a pasta raiz. O link fica `https://SEU_USUARIO.github.io/viagem-familia-2028/`.
+
+### 4.5 Build (só se alterar a pasta fonte/)
+
+```bash
+python3 build.py
+```
+
+Gera de novo `site/index.html`, `supabase/schema.sql` e as duas funções. As recomendações iniciais ficam em `fonte/recomendacoes_iniciais.json`.
+
+## 5. Funcionamento Detalhado e Regras de Negócio
+
+### 5.1 Entrada
+
+| Origem | Como entra | Onde fica |
+| --- | --- | --- |
+| Família | Campos editáveis das abas | Tabela `itens` (coleções config, meses, depositos, orcamento, lancamentos, tarefas, dias) |
+| Família | Marcações e edições das recomendações | Tabela `recomendacoes` |
+| Muse | POST semanal em `/functions/v1/recomendacoes` | Tabela `recomendacoes` e registro em `envios` |
+| Família | JSON colado no campo Colar atualização da Muse | Mesmo caminho do envio da Muse, com origem `colado` |
+
+### 5.2 Processamento
+
+Cálculos:
+
+| Valor | Regra |
+| --- | --- |
+| Meta mensal | (teto menos presentes) dividido por 8 |
+| Total guardado | presentes + soma dos 8 meses + depósitos extras |
+| Falta guardar | teto menos total guardado (mínimo zero) |
+| Situação do mês | Cumprido se o guardado alcança a meta; Atrasado se o mês acabou abaixo da meta; Este mês; A vir |
+| Gasto real do item | soma dos lançamentos daquele item |
+| Alerta do teto | aparece quando o total-alvo ou o total gasto passa do teto |
+| Contagem regressiva | até 07/03/2028 00:00 (horário do aparelho), em dias, horas, minutos e segundos |
+| Etapas | dias até cada tarefa não feita e até a chegada em cada cidade |
+
+Regras das recomendações:
+
+1. Mesmo lugar = mesmo nome na mesma cidade, ignorando maiúsculas, acentos e espaços (campo `chave`).
+2. Cidades aceitas: Montevidéu, Punta del Este, Colonia e Buenos Aires, com variações convertidas (Colonia del Sacramento, Montevideo, Punta, Casapueblo, Escobar, La Plata).
+3. Categoria fora da lista ou ausente vira `outro` e gera aviso, sem bloquear o envio.
+4. Lugar novo entra com o selo Novo, que some quando a aba Dicas é aberta.
+5. Lugar existente: a automação atualiza só os campos que a família não editou (lista em `editados`).
+6. Quero visitar, Já fui, Descartar e o encaixe no roteiro nunca são alterados pela automação.
+7. Lugar excluído fica com `excluida = true` e é ignorado se chegar de novo.
+8. Máximo de 50 itens por envio.
+
+Encaixe no roteiro (só aparecem favoritas da cidade do dia):
+
+| Momento | Categorias |
+| --- | --- |
+| Manhã e tarde | passeio, parque, gratuita, criancas, outro |
+| Almoço e jantar | restaurante, lanchonete, outro |
+| Café da tarde | cafe, lanchonete, sorveteria, outro |
+| Noite | noite, restaurante, passeio, outro |
+
+Sincronização: cada edição é gravada cerca de 0,8 segundo depois de parar de digitar. Se a gravação falhar, fica numa fila no aparelho (`localStorage`, chave `v28_pendentes`) e é reenviada quando a internet volta. Os dados são recarregados ao abrir o app, ao voltar para ele depois de 30 segundos e ao trocar de aba depois de 1 minuto. Se duas pessoas editarem o mesmo item ao mesmo tempo, vale a última gravação.
+
+### 5.3 Saída
+
+| Saída | Formato | Nome do arquivo |
+| --- | --- | --- |
+| Exportar planilha | xlsx com 7 abas (Resumo, Poupança, Orçamento, Lançamentos, Cronograma, Roteiro, Recomendações aprovadas) | `Viagem em familia 2028.xlsx` |
+| Exportar PDF | A4 paisagem com as mesmas 7 tabelas | `Viagem em familia 2028.pdf` |
+| Resposta à Muse | JSON com recebidas, novas, atualizadas, ignoradas, erros e avisos | |
+
+### 5.4 Endpoint da Muse
+
+```
+POST https://ID_DO_PROJETO.supabase.co/functions/v1/recomendacoes
+Authorization: Bearer TOKEN_SECRETO
+Content-Type: application/json
+
+{"recomendacoes":[{"cidade":"Buenos Aires","nome":"Cadore","categoria":"sorveteria","descricao":"...","custo_aproximado":"R$ 33","custo_por_pessoa_brl":33,"fonte_url":"https://...","fonte_tipo":"blog","data_pesquisa":"2026-12-21"}]}
+```
+
+Categorias: passeio, restaurante, cafe, lanchonete, sorveteria, criancas, gratuita, parque, noite. Fontes: blog, instagram, tiktok, google.
+
+### 5.5 Tratamento de erros
+
+| Situação | Código | O que acontece |
+| --- | --- | --- |
+| Token da Muse errado ou ausente | 401 | Nada é gravado |
+| JSON inválido ou mais de 50 itens | 400 | Nada é gravado |
+| Item sem nome ou com cidade fora da lista | 200 | O item vai para `erros`; os outros são gravados |
+| Item sem categoria ou com link sem https | 200 | Gravado com `outro` ou sem link, e registrado em `avisos` |
+| Código da família errado | 401 | App volta para a tela do código |
+| 5 códigos errados seguidos do mesmo endereço | 429 | Bloqueio de 10 minutos |
+| Sem internet | | Edições ficam na fila do aparelho; o cabeçalho mostra Sem conexão |
+| Falha no banco | 500 | Mensagem com o detalhe; nada é perdido no aparelho |
+
+## 6. Guia de Uso Operacional
+
+### 6.1 Uso manual
+
+1. Abrir o link e digitar o código da família.
+2. Resumo: acompanhar a contagem, a poupança, o orçamento e as próximas etapas. Ajustar o teto e o aeroporto de saída.
+3. Poupança: informar os presentes, o valor guardado de cada mês e os depósitos extras.
+4. Orçamento: abrir o item e adicionar lançamentos (data, descrição, valor). Adicionar ou excluir itens.
+5. Cronograma: marcar tarefas feitas, mudar datas e adicionar novas.
+6. Roteiro: escolher o dia na faixa de cima, editar título, transporte e momentos, marcar feito e tocar em Encaixar favorita.
+7. Dicas: filtrar por cidade, situação e categoria; marcar Quero visitar, Já fui ou Descartar; editar ou excluir.
+8. Adicionar à tela inicial: no Chrome do Android, menu e Adicionar à tela inicial; no Safari do iPhone, Compartilhar e Adicionar à Tela de Início.
+
+### 6.2 Retomada após interrupção
+
+Se a internet cair, continue usando: as edições ficam guardadas no aparelho e são enviadas sozinhas quando a conexão voltar (o cabeçalho volta a mostrar Salvo). Se a Muse falhar num envio, peça a ela o JSON da semana e cole em Dicas, Colar atualização da Muse. Se o Supabase pausar por falta de uso, reative o projeto no painel; nenhum dado é perdido.
+
+## 7. Configurações Avançadas e Agendamento
+
+| Configuração | Onde | Observação |
+| --- | --- | --- |
+| Endereço do Supabase | `SUPABASE_URL` no início do script do `index.html` | Vazio = modo demonstração, dados só no aparelho |
+| Código da família | Segredo `CODIGO_FAMILIA` | Trocar o segredo obriga todos os aparelhos a digitar o novo |
+| Token da Muse | Segredo `MUSE_TOKEN` | Trocar e repassar à Muse se vazar |
+| Bloqueio por tentativas | `LIMITE_FALHAS` e `ESPERA_MIN` em `fonte/app.ts` | Padrão: 5 tentativas, 10 minutos |
+| Momentos e categorias | `MOMENTOS` e `CATS` no `index.html` | |
+| Valores originais | função `padroes()` no `index.html` | Usados no primeiro acesso e no botão Restaurar |
+| Agendamento | Feito na própria Muse (envio semanal) | O app não precisa de agendamento |
+
+## 8. Segurança, Privacidade e Boas Práticas
+
+- O código do site é público, mas não contém nenhum segredo: o código da família e o token ficam só no Supabase.
+- As tabelas têm RLS ligado e nenhuma política, então a chave pública do Supabase não lê nada. Só as funções acessam o banco.
+- As comparações de senha são feitas em tempo constante, e erros repetidos bloqueiam o endereço por 10 minutos.
+- O código da família fica salvo no aparelho (`localStorage`). Em aparelho emprestado, use o botão Sair deste aparelho.
+- Textos vindos da Muse são exibidos como texto, nunca como HTML, e só links https são abertos.
+- Não coloque documentos, números de cartão ou dados bancários no app.
+- Restaurar valores originais apaga as edições dos dois; as recomendações são mantidas.
+
+## 9. Solução de Problemas Comuns
+
+| Problema | Causa provável | Solução |
+| --- | --- | --- |
+| Faixa amarela de modo demonstração | `SUPABASE_URL` vazio no `index.html` | Preencher o endereço do projeto e publicar de novo |
+| App pede o código toda hora | Código errado ou segredo trocado | Conferir o segredo `CODIGO_FAMILIA` |
+| Muitas tentativas erradas | 5 erros seguidos | Esperar 10 minutos |
+| Não foi possível carregar os dados | Internet, projeto pausado ou função sem deploy | Conferir a internet, reativar o projeto e o deploy das funções |
+| Muse recebe 401 | Token diferente do segredo ou sem a palavra Bearer | Conferir `MUSE_TOKEN` e o cabeçalho `Authorization: Bearer ...` |
+| Muse recebe erro de CORS ou 401 sem mensagem | Verificação de JWT ligada na função | Desligar Verify JWT nas duas funções |
+| Recomendação não aparece para encaixar | Não está como Quero visitar, é de outra cidade ou de categoria que não combina | Marcar Quero visitar ou ajustar a categoria em Editar |
+| Recomendação ficou como Outro | Muse mandou sem categoria | Editar e escolher a categoria; pedir à Muse o campo `categoria` |
+| Planilha ou PDF não baixa | Biblioteca externa bloqueada pela rede | Tentar em outra rede ou navegador |
+| Dados diferentes entre os celulares | Um aparelho ficou sem conexão | Tocar no botão de atualizar no topo |
