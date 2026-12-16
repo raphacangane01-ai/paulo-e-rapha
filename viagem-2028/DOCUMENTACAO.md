@@ -1,7 +1,7 @@
 # Documentação Técnica e Manual do Usuário
 
 Sistema: Viagem em Família 2028 (app de planejamento da viagem ao Uruguai e a Buenos Aires)
-Versão atual: 2.3
+Versão atual: 2.4
 Desenvolvido por: Raphaella Cangane
 Diretório: viagem-familia-2028/ (publicado em https://raphacangane01-ai.github.io/paulo-e-rapha/viagem-2028/, pasta viagem-2028 do repositório paulo-e-rapha)
 
@@ -35,6 +35,7 @@ Etapas principais:
 
 | Versão / Data | O que mudou |
 | --- | --- |
+| 2.4 / 15/12/2026 | Dia 14 (19/03/2028): Paseo de la Historieta no início da manhã, antes das 8h, seguido da Feira e do Mercado de San Telmo; rota com saída de casa por volta das 7h. Alteração aplicada direto no banco e nos valores originais; recomendações não alteradas |
 | 2.3 / 15/12/2026 | Poupança: linha de presentes de casamento em jul/2027, aportes de ago/2027 a mar/2028, meta mensal = (teto − presentes − já guardado) ÷ meses sem valor, projeção de conclusão em mar/2028 e depósito extra sem datas antes de ago/2027. Celular: barra de abas com rolagem suave, rótulo Meta por mês, títulos com até 2 linhas, filtros com respiro e esfumado na borda |
 | 2.2 / 15/12/2026 | Alimentação ajustada para 22 dias (R$ 3.520; total-alvo R$ 15.114, folga de R$ 886); versão exibida no rodapé; aviso "Saiu uma versão nova do app" com botão para atualizar; atualização automática 6 |
 | 2.1 / 15/12/2026 | Recomendação encaixada no roteiro some do Encaixar favorita e da lista principal de Dicas, aparece no filtro No roteiro com o dia e o momento, e volta ao ser tirada do dia |
